@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Heart, BedDouble, Bath, Maximize2 } from 'lucide-react';
 import { getImageUrl, propertyApi } from '../api/endpoints';
@@ -19,6 +19,8 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
   const { user } = useAuth();
   const [isFav, setIsFav] = useState(property?.favourite || false);
   const [favLoading, setFavLoading] = useState(false);
+  const [favError, setFavError] = useState('');
+  useEffect(() => setIsFav(Boolean(property?.favourite)), [property?.id, property?.favourite]);
 
   const primaryImage = property?.images?.find((img) => img.isPrimary)?.imageUrl ||
     property?.images?.[0]?.imageUrl ||
@@ -33,6 +35,7 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
       window.location.href = '/login';
       return;
     }
+    setFavError('');
     setFavLoading(true);
     try {
       const res = await propertyApi.toggleFavourite(property.id);
@@ -41,7 +44,7 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
         if (onFavouriteToggle) onFavouriteToggle(property.id, res.data);
       }
     } catch (err) {
-      console.error(err);
+      setFavError(err.message || 'Unable to update favourites');
     } finally {
       setFavLoading(false);
     }
@@ -88,6 +91,8 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
           className={`property-fav-btn ${isFav ? 'active' : ''}`}
           onClick={handleToggleFav}
           disabled={favLoading}
+          type="button"
+          aria-pressed={isFav}
           title={isFav ? 'Remove from favourites' : 'Save to favourites'}
         >
           <Heart size={18} fill={isFav ? '#EF4444' : 'none'} color={isFav ? '#EF4444' : 'currentColor'} />
@@ -95,6 +100,7 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
       </div>
 
       <div className="property-card-body">
+        {favError && <p role="alert">{favError}</p>}
         <div className="property-card-price">{formatPrice(property.price)}</div>
         <h3 className="property-card-title" title={property.title}>
           <Link to={`/properties/${property.id}`}>{property.title}</Link>
