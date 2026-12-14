@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { validateFilters } from '../utils/searchFilters';
 import { propertyApi, locationApi } from '../api/endpoints';
 import PropertyCard from '../components/PropertyCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -11,6 +12,8 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
 
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchError, setSearchError] = useState('');
+  const requestId = useRef(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
 
@@ -46,6 +49,10 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
   }, []);
 
   const fetchProperties = useCallback(async () => {
+    const id = ++requestId.current;
+    const invalid = validateFilters({ minPrice, maxPrice, minArea, maxArea, location });
+    setSearchError(invalid);
+    if (invalid) { setLoading(false); return; }
     setLoading(true);
     try {
       const params = {
@@ -64,23 +71,26 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
       if (maxPrice) params.maxPrice = maxPrice;
       if (minArea) params.minArea = minArea;
       if (maxArea) params.maxArea = maxArea;
-      if (bhk) params.bhk = bhk;
+      if (bhk && (defaultType || type) !== 'LAND') params.bhk = bhk;
 
       const res = await propertyApi.search(params);
+      if (id !== requestId.current) return;
+      if (!res.success || !res.data) throw new Error(res.message || 'Search failed');
       if (res.success && res.data) {
         setProperties(res.data.content || []);
         setTotalPages(res.data.totalPages || 0);
         setTotalElements(res.data.totalElements || 0);
       }
     } catch (err) {
-      console.error('Error searching properties:', err);
+      if (id === requestId.current) setSearchError(err.message || 'Unable to load listings.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [type, location, selectedState, minPrice, maxPrice, minArea, maxArea, bhk, sortBy, direction, page, defaultType]);
 
   useEffect(() => {
-    fetchProperties();
+    const timer = setTimeout(fetchProperties, 250);
+    return () => { clearTimeout(timer); requestId.current += 1; };
   }, [fetchProperties]);
 
   const handleResetFilters = () => {
@@ -171,7 +181,7 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
                 <select
                   className="form-control"
                   value={type}
-                  onChange={(e) => { setType(e.target.value); setPage(0); }}
+                  onChange={(e) => { setType(e.target.value); setBhk(''); setSortBy('createdAt'); setDirection('desc'); setPage(0); }}
                 >
                   <option value="">All Types (Land & Flat)</option>
                   <option value="LAND">Land / Plots</option>
@@ -181,7 +191,7 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
             )}
 
             {/* BHK Filter (Relevant for Flats) */}
-            {(!defaultType || defaultType === 'FLAT') && (
+            {((defaultType || type) !== 'LAND') && (
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Bedrooms (BHK)</label>
                 <select
@@ -256,11 +266,11 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
             {/* Sorting */}
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label" style={{ fontSize: '0.82rem' }}>Sort By</label>
-              <select className="form-control" onChange={handleSortChange}>
+              <select className="form-control" value={sortBy === 'price' ? `price_${direction}` : sortBy === 'area' ? 'area_asc' : 'recent'} onChange={handleSortChange}>
                 <option value="recent">Recently Added</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
-                <option value="area_asc">Area: Low to High</option>
+                {(defaultType || type) === 'FLAT' && <option value="area_asc">Area: Low to High</option>}
               </select>
             </div>
 
@@ -274,7 +284,9 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
         </div>
 
         {/* Property Grid Results */}
-        {loading ? (
+        {searchError ? (
+          <EmptyState title="Unable to search" description={searchError} actionText="Retry" onAction={fetchProperties} />
+        ) : loading ? (
           <LoadingSpinner message="Searching properties across India..." />
         ) : properties.length === 0 ? (
           <EmptyState
