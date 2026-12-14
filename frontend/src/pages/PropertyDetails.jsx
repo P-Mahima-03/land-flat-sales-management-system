@@ -1,0 +1,678 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { propertyApi, bookingApi, visitApi, getImageUrl } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
+import LoadingSpinner from '../components/LoadingSpinner';
+import Modal from '../components/Modal';
+import { formatPrice } from '../components/PropertyCard';
+import {
+  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck,
+  FileText, Building2, Layers, Phone, Mail
+} from 'lucide-react';
+
+export const PropertyDetails = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+
+  // Modals state
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [bookingOfferPrice, setBookingOfferPrice] = useState('');
+  const [bookingTokenAmount, setBookingTokenAmount] = useState('');
+  const [bookingNote, setBookingNote] = useState('');
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingError, setBookingError] = useState('');
+
+  const [minVisitDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [showVisitModal, setShowVisitModal] = useState(false);
+  const [visitType, setVisitType] = useState('OFFLINE');
+  const [visitDate, setVisitDate] = useState('');
+  const [visitTimeSlot, setVisitTimeSlot] = useState('10:00 AM - 11:30 AM');
+  const [visitNotes, setVisitNotes] = useState('');
+  const [visitLoading, setVisitLoading] = useState(false);
+  const [visitSuccess, setVisitSuccess] = useState(false);
+  const [visitError, setVisitError] = useState('');
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      setLoading(true);
+      try {
+        const res = await propertyApi.getById(id);
+        if (res.success && res.data) {
+          setProperty(res.data);
+          setBookingOfferPrice(res.data.price);
+        }
+      } catch (err) {
+        console.error('Failed to load property details:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProperty();
+  }, [id]);
+
+  const handleBookingSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      navigate('/login?redirect=' + encodeURIComponent(window.location.pathname));
+      return;
+    }
+    setBookingLoading(true);
+    setBookingError('');
+    try {
+      const res = await bookingApi.create({
+        propertyId: property.id,
+        offerPrice: bookingOfferPrice || property.price,
+        tokenAmount: bookingTokenAmount || null,
+        customerNote: bookingNote,
+      });
+      if (res.success) {
+        setBookingSuccess(true);
+        setTimeout(() => {
+          setShowBookingModal(false);
+          navigate('/customer/dashboard?tab=bookings');
+        }, 1800);
+      }
+    } catch (err) {
+      setBookingError(err.message || 'Failed to submit booking request');
+    } finally {
+      setBookingLoading(false);
+    }
+  };
+
+  const handleVisitSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      navigate('/login?redirect=' + encodeURIComponent(window.location.pathname));
+      return;
+    }
+    if (!visitDate) {
+      setVisitError('Please select a visit date');
+      return;
+    }
+    setVisitLoading(true);
+    setVisitError('');
+    try {
+      const res = await visitApi.schedule({
+        propertyId: property.id,
+        visitType,
+        preferredDate: visitDate,
+        preferredTimeSlot: visitTimeSlot,
+        customerNotes: visitNotes,
+      });
+      if (res.success) {
+        setVisitSuccess(true);
+        setTimeout(() => {
+          setShowVisitModal(false);
+          navigate('/customer/dashboard?tab=visits');
+        }, 1800);
+      }
+    } catch (err) {
+      setVisitError(err.message || 'Failed to schedule visit');
+    } finally {
+      setVisitLoading(false);
+    }
+  };
+
+  const handleToggleFav = async () => {
+    if (!user) {
+      navigate('/login?redirect=' + encodeURIComponent(window.location.pathname));
+      return;
+    }
+    try {
+      const res = await propertyApi.toggleFavourite(property.id);
+      if (res.success) {
+        setProperty((prev) => ({ ...prev, favourite: res.data }));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading property details..." />;
+  }
+
+  if (!property) {
+    return (
+      <div className="container" style={{ padding: '60px 20px', textAlign: 'center' }}>
+        <h2>Property Not Found</h2>
+        <p style={{ color: 'var(--text-muted)', margin: '12px 0 24px' }}>The requested listing may have been removed or is unavailable.</p>
+        <Link to="/properties" className="btn btn-primary">Browse Available Properties</Link>
+      </div>
+    );
+  }
+
+  const imagesList = property.images && property.images.length > 0
+    ? property.images
+    : [{ id: 0, imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop', caption: 'Property Photo' }];
+
+  const amenitiesList = property.flatDetails?.amenities
+    ? property.flatDetails.amenities.split(',').map((s) => s.trim())
+    : [];
+
+  const isOwnerOfThis = user && property.owner && user.id === property.owner.id;
+
+  return (
+    <div style={{ padding: '40px 0 80px' }}>
+      <div className="container">
+        {/* Breadcrumb & Top Bar */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+          <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            <Link to="/">Home</Link> &gt; <Link to="/properties">Properties</Link> &gt; <Link to={property.propertyType === 'LAND' ? '/lands' : '/flats'}>{property.propertyType === 'LAND' ? 'Land' : 'Flats'}</Link> &gt; <span>{property.title}</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              onClick={handleToggleFav}
+              className={`btn btn-outline btn-sm ${property.favourite ? 'active' : ''}`}
+              style={{ display: 'flex', gap: '6px', color: property.favourite ? '#EF4444' : 'inherit' }}
+            >
+              <Heart size={16} fill={property.favourite ? '#EF4444' : 'none'} color={property.favourite ? '#EF4444' : 'currentColor'} />
+              {property.favourite ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </div>
+
+        {/* Title, Badges, Price Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '20px' }}>
+          <div>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
+              <span className={`badge ${property.propertyType === 'LAND' ? 'badge-land' : 'badge-flat'}`}>
+                {property.propertyType}
+              </span>
+              <span className={`badge ${property.status === 'AVAILABLE' ? 'badge-available' : property.status === 'UNDER_OFFER' ? 'badge-under-offer' : 'badge-sold'}`}>
+                {property.status}
+              </span>
+              <span className="badge badge-approved" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <ShieldCheck size={14} /> Admin Verified
+              </span>
+            </div>
+            <h1 style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--primary)', lineHeight: 1.2, marginBottom: '6px' }}>
+              {property.title}
+            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.95rem', flexWrap: 'wrap' }}>
+              <MapPin size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
+              <span>{property.address}</span>
+              {property.location && <span>, {property.location}</span>}
+              {property.city && property.city !== property.location && <span>, {property.city}</span>}
+              {property.district && <span> ({property.district} Dist)</span>}
+              {property.state && <span>, {property.state}</span>}
+              {property.pinCode && <span> - {property.pinCode}</span>}
+            </div>
+          </div>
+
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--primary)' }}>
+              {formatPrice(property.price)}
+            </div>
+            {property.landDetails?.pricePerUnit && (
+              <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                ₹ {property.landDetails.pricePerUnit.toLocaleString('en-IN')} per {property.landDetails.areaUnit?.replace('_', ' ')}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Image Gallery */}
+        <div style={{ marginBottom: '40px' }}>
+          <div style={{ height: '480px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: '#0F172A', marginBottom: '12px' }}>
+            <img
+              src={getImageUrl(imagesList[activeImageIdx]?.imageUrl)}
+              alt="Property"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </div>
+
+          {imagesList.length > 1 && (
+            <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px' }}>
+              {imagesList.map((img, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => setActiveImageIdx(idx)}
+                  style={{
+                    width: '100px',
+                    height: '70px',
+                    borderRadius: 'var(--radius-md)',
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    border: activeImageIdx === idx ? '3px solid var(--accent)' : '2px solid transparent',
+                    opacity: activeImageIdx === idx ? 1 : 0.7,
+                    flexShrink: 0,
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <img src={getImageUrl(img.imageUrl)} alt="Thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Content & Sidebar Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '36px', alignItems: 'flex-start' }}>
+          {/* Main Info Column */}
+          <div>
+            {/* Description Card */}
+            <div className="card" style={{ padding: '28px', marginBottom: '32px' }}>
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '14px', color: 'var(--primary)' }}>
+                Property Overview & Description
+              </h3>
+              <p style={{ color: 'var(--text-muted)', lineHeight: 1.7, fontSize: '0.98rem', whiteSpace: 'pre-line' }}>
+                {property.description}
+              </p>
+            </div>
+
+            {/* Land Specific Details */}
+            {property.propertyType === 'LAND' && property.landDetails && (
+              <div className="card" style={{ padding: '28px', marginBottom: '32px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '20px', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Layers size={22} style={{ color: 'var(--accent)' }} /> Land & Plot Specifications
+                </h3>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Land Area</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.landArea} {property.landDetails.areaUnit?.replace('_', ' ')}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Land Type</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.landType}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Road Access</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.roadAccessWidth || '30 ft'} ({property.landDetails.roadAccessType || 'Tar'})</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Facing Direction</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.facingDirection || 'East'}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Survey Number</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.surveyNumber || '142/A'}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Gated Community</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.gatedCommunity ? 'Yes, Gated' : 'Standalone Plot'}</p>
+                  </div>
+                </div>
+
+                {property.landDetails.approvalsInfo && (
+                  <div style={{ marginTop: '20px', padding: '14px', background: '#F8FAFC', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
+                    <strong style={{ fontSize: '0.9rem', color: 'var(--primary)' }}>Government Approvals & Sanctions:</strong>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: '4px' }}>{property.landDetails.approvalsInfo}</p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Flat Specific Details */}
+            {property.propertyType === 'FLAT' && property.flatDetails && (
+              <div className="card" style={{ padding: '28px', marginBottom: '32px' }}>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '20px', color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Building2 size={22} style={{ color: 'var(--accent)' }} /> Flat & Apartment Specifications
+                </h3>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Apartment Name</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.apartmentName}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Bedrooms / BHK</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.bhk} BHK</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Bathrooms</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.bathrooms}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Super Built-Up Area</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.totalAreaSqFt} sq. ft.</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Floor Position</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>Floor {property.flatDetails.floorNumber} of {property.flatDetails.totalFloors}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Furnishing Status</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.furnishingStatus?.replace('_', ' ')}</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Parking</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.flatDetails.parking} Parking</p>
+                  </div>
+                  <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Monthly Maintenance</span>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>₹ {property.flatDetails.maintenanceChargesMonthly || 0}</p>
+                  </div>
+                </div>
+
+                {/* Amenities */}
+                {amenitiesList.length > 0 && (
+                  <div style={{ marginTop: '24px' }}>
+                    <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', color: 'var(--primary)' }}>
+                      Apartment Amenities & Facilities
+                    </h4>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      {amenitiesList.map((amenity, idx) => (
+                        <span key={idx} style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 14px',
+                          borderRadius: 'var(--radius-md)',
+                          background: '#EFF6FF',
+                          color: '#1E3A8A',
+                          fontSize: '0.88rem',
+                          fontWeight: 600
+                        }}>
+                          <CheckCircle2 size={16} style={{ color: 'var(--accent)' }} /> {amenity}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Ownership Documents Verification Badge */}
+            <div className="card" style={{ padding: '28px', marginBottom: '32px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                <div style={{ padding: '8px', background: 'var(--success-light)', color: 'var(--success)', borderRadius: 'var(--radius-md)' }}>
+                  <ShieldCheck size={28} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--primary)' }}>Legal Ownership Document Verification</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Documents verified by portal administration</p>
+                </div>
+              </div>
+
+              {property.documents && property.documents.length > 0 ? (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+                  {property.documents.map((doc) => (
+                    <div key={doc.id} style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      padding: '12px 14px',
+                      background: '#F8FAFC',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid var(--border)'
+                    }}>
+                      <FileText size={20} style={{ color: 'var(--primary)' }} />
+                      <div style={{ overflow: 'hidden' }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.88rem', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                          {doc.documentName}
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: doc.verified ? 'var(--success)' : 'var(--warning)', fontWeight: 600 }}>
+                          {doc.verified ? '✓ Verified Title' : 'Pending Verification'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Primary title deed and ownership proofs registered with portal administrator.
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Action Sidebar */}
+          <div style={{ position: 'sticky', top: '90px' }}>
+            {/* Booking & Visit Card */}
+            <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+              <div style={{ marginBottom: '20px', textAlign: 'center' }}>
+                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Offered Price</span>
+                <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--primary)' }}>
+                  {formatPrice(property.price)}
+                </div>
+              </div>
+
+              {property.status === 'AVAILABLE' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {!isOwnerOfThis && (
+                    <>
+                      <button
+                        onClick={() => setShowBookingModal(true)}
+                        className="btn btn-primary btn-lg"
+                        style={{ width: '100%' }}
+                      >
+                        Book Property Now
+                      </button>
+
+                      <button
+                        onClick={() => setShowVisitModal(true)}
+                        className="btn btn-outline-primary btn-lg"
+                        style={{ width: '100%' }}
+                      >
+                        <Calendar size={18} /> Schedule Visit (Online/Offline)
+                      </button>
+                    </>
+                  )}
+
+                  {isOwnerOfThis && (
+                    <div style={{ padding: '12px', background: '#EFF6FF', borderRadius: 'var(--radius-md)', fontSize: '0.88rem', color: 'var(--primary)', textAlign: 'center' }}>
+                      You are the owner of this property. Manage bookings and visits in your Owner Dashboard.
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div style={{ padding: '16px', background: '#FFFBEB', borderRadius: 'var(--radius-md)', color: '#B45309', textAlign: 'center', fontSize: '0.95rem', fontWeight: 600 }}>
+                  This property is currently {property.status}. New booking requests are paused.
+                </div>
+              )}
+            </div>
+
+            {/* Owner Info Card */}
+            <div className="card" style={{ padding: '24px' }}>
+              <h4 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '14px', color: 'var(--primary)' }}>
+                Listed by Owner
+              </h4>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+                <div style={{
+                  width: '46px',
+                  height: '46px',
+                  borderRadius: '50%',
+                  background: 'var(--primary-light)',
+                  color: 'var(--primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 800
+                }}>
+                  {property.owner?.fullName?.charAt(0) || 'O'}
+                </div>
+                <div>
+                  <h5 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>{property.owner?.fullName || 'Verified Owner'}</h5>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--success)', fontWeight: 600 }}>✓ Verified Property Seller</span>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.88rem', color: 'var(--text-muted)', borderTop: '1px solid var(--border)', paddingTop: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Phone size={15} style={{ color: 'var(--accent)' }} /> {property.owner?.phone || '+91 98*** *****'}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Mail size={15} style={{ color: 'var(--accent)' }} /> {property.owner?.email || 'owner@landflat.com'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Book Property Modal */}
+      <Modal isOpen={showBookingModal} onClose={() => setShowBookingModal(false)} title="Book Property - Submit Offer">
+        {bookingSuccess ? (
+          <div style={{ textAlign: 'center', padding: '24px 10px' }}>
+            <div style={{ width: '56px', height: '56px', background: 'var(--success-light)', color: 'var(--success)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+              <CheckCircle2 size={32} />
+            </div>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '8px' }}>Booking Request Received!</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+              Your booking offer for "{property.title}" has been recorded. The owner and admin have been notified. Redirecting to your dashboard...
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleBookingSubmit}>
+            {bookingError && (
+              <div style={{ padding: '10px 14px', background: 'var(--danger-light)', color: 'var(--danger)', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.88rem' }}>
+                {bookingError}
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Property Title</label>
+              <input type="text" className="form-control" value={property.title} disabled style={{ background: '#F8FAFC' }} />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Offer Price (₹)</label>
+              <input
+                type="number"
+                className="form-control"
+                value={bookingOfferPrice}
+                onChange={(e) => setBookingOfferPrice(e.target.value)}
+                placeholder="Enter offered price"
+                required
+              />
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Listed price: {formatPrice(property.price)}</span>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Token Advance Amount (Optional ₹)</label>
+              <input
+                type="number"
+                className="form-control"
+                placeholder="e.g. 50000"
+                value={bookingTokenAmount}
+                onChange={(e) => setBookingTokenAmount(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Note / Message to Property Owner</label>
+              <textarea
+                className="form-control"
+                rows="3"
+                placeholder="e.g. Interested in immediate closing. Bank loan pre-approved."
+                value={bookingNote}
+                onChange={(e) => setBookingNote(e.target.value)}
+              />
+            </div>
+
+            <div style={{ background: '#EFF6FF', padding: '12px', borderRadius: 'var(--radius-md)', fontSize: '0.82rem', color: '#1E3A8A', marginBottom: '20px' }}>
+              <strong>Notice:</strong> Submitting a booking creates a PENDING deal request. Once the owner accepts, the deal moves to IN_PROGRESS and registration tracking commences.
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button type="button" onClick={() => setShowBookingModal(false)} className="btn btn-outline btn-sm">Cancel</button>
+              <button type="submit" disabled={bookingLoading} className="btn btn-primary btn-sm">
+                {bookingLoading ? 'Submitting...' : 'Confirm Booking Offer'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Schedule Visit Modal */}
+      <Modal isOpen={showVisitModal} onClose={() => setShowVisitModal(false)} title="Schedule Property Visit">
+        {visitSuccess ? (
+          <div style={{ textAlign: 'center', padding: '24px 10px' }}>
+            <div style={{ width: '56px', height: '56px', background: 'var(--success-light)', color: 'var(--success)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+              <CheckCircle2 size={32} />
+            </div>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '8px' }}>Visit Request Submitted!</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+              Your visit request has been sent to the property owner. You will receive a confirmation and meeting details shortly.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleVisitSubmit}>
+            {visitError && (
+              <div style={{ padding: '10px 14px', background: 'var(--danger-light)', color: 'var(--danger)', borderRadius: 'var(--radius-md)', marginBottom: '16px', fontSize: '0.88rem' }}>
+                {visitError}
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Visit Type</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <button
+                  type="button"
+                  onClick={() => setVisitType('OFFLINE')}
+                  className={`btn ${visitType === 'OFFLINE' ? 'btn-primary' : 'btn-outline'}`}
+                  style={{ display: 'flex', gap: '8px' }}
+                >
+                  <MapPin size={18} /> In-Person Site Visit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisitType('ONLINE')}
+                  className={`btn ${visitType === 'ONLINE' ? 'btn-primary' : 'btn-outline'}`}
+                  style={{ display: 'flex', gap: '8px' }}
+                >
+                  <Video size={18} /> Online Video Tour
+                </button>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Preferred Date</label>
+              <input
+                type="date"
+                min={minVisitDate}
+                className="form-control"
+                value={visitDate}
+                onChange={(e) => setVisitDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Preferred Time Slot</label>
+              <select
+                className="form-control"
+                value={visitTimeSlot}
+                onChange={(e) => setVisitTimeSlot(e.target.value)}
+              >
+                <option value="10:00 AM - 11:30 AM">Morning (10:00 AM - 11:30 AM)</option>
+                <option value="12:00 PM - 01:30 PM">Noon (12:00 PM - 01:30 PM)</option>
+                <option value="03:00 PM - 04:30 PM">Afternoon (03:00 PM - 04:30 PM)</option>
+                <option value="05:00 PM - 06:30 PM">Evening (05:00 PM - 06:30 PM)</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Questions or Instructions</label>
+              <textarea
+                className="form-control"
+                rows="2"
+                placeholder={visitType === 'ONLINE' ? 'e.g. Please show the balcony view and kitchen during video call' : 'e.g. I will arrive with my architect'}
+                value={visitNotes}
+                onChange={(e) => setVisitNotes(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button type="button" onClick={() => setShowVisitModal(false)} className="btn btn-outline btn-sm">Cancel</button>
+              <button type="submit" disabled={visitLoading} className="btn btn-primary btn-sm">
+                {visitLoading ? 'Scheduling...' : 'Request Visit Appointment'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+export default PropertyDetails;

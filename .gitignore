@@ -1,0 +1,64 @@
+# ==============================================================================
+# Git Ignore Configuration for Land and Flat Sales Management System
+# ==============================================================================
+
+# Compiled Java / Maven artifacts
+**/target/
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Node / NPM / Vite artifacts
+**/node_modules/
+**/dist/
+frontend/dist/
+frontend/node_modules/
+frontend/.vite/
+.eslintcache
+.oxlintcache
+
+# User Uploaded Media / Files (keep empty folders via .gitkeep)
+backend/uploads/properties/*
+!backend/uploads/properties/.gitkeep
+backend/uploads/documents/*
+!backend/uploads/documents/.gitkeep
+
+# Environment Variables & Secrets (Keep .env.example tracked, ignore real .env)
+.env
+.env.local
+.env.*.local
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.production.local
+docker-compose.override.yml
+*local.properties
+**/application-local.properties
+
+# IDE, OS, and Editor Settings
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Ignore frontend environment files
+frontend/.env*
+!frontend/.env.example

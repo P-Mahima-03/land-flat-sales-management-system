@@ -1,0 +1,335 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { propertyApi, locationApi } from '../api/endpoints';
+import PropertyCard from '../components/PropertyCard';
+import LoadingSpinner from '../components/LoadingSpinner';
+import EmptyState from '../components/EmptyState';
+import { Search, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+
+export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Available Properties' }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+
+  // States & Locations Master Data
+  const [statesList, setStatesList] = useState([]);
+
+  // Filters State
+  const [type, setType] = useState(defaultType || searchParams.get('type') || '');
+  const [location, setLocation] = useState(searchParams.get('location') || '');
+  const [selectedState, setSelectedState] = useState(searchParams.get('state') || '');
+  const [minPrice, setMinPrice] = useState(searchParams.get('minPrice') || '');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
+  const [minArea, setMinArea] = useState(searchParams.get('minArea') || '');
+  const [maxArea, setMaxArea] = useState(searchParams.get('maxArea') || '');
+  const [bhk, setBhk] = useState(searchParams.get('bhk') || '');
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [direction, setDirection] = useState('desc');
+  const [page, setPage] = useState(0);
+
+  // Load Indian States on mount
+  useEffect(() => {
+    const fetchStates = async () => {
+      try {
+        const res = await locationApi.getStates();
+        if (res.success && res.data) {
+          setStatesList(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load Indian states:', err);
+      }
+    };
+    fetchStates();
+  }, []);
+
+  const fetchProperties = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = {
+        page,
+        size: 9,
+        sortBy,
+        direction,
+      };
+
+      if (defaultType) params.type = defaultType;
+      else if (type) params.type = type;
+
+      if (location && location.trim()) params.location = location.trim();
+      if (selectedState && selectedState.trim()) params.state = selectedState.trim();
+      if (minPrice) params.minPrice = minPrice;
+      if (maxPrice) params.maxPrice = maxPrice;
+      if (minArea) params.minArea = minArea;
+      if (maxArea) params.maxArea = maxArea;
+      if (bhk) params.bhk = bhk;
+
+      const res = await propertyApi.search(params);
+      if (res.success && res.data) {
+        setProperties(res.data.content || []);
+        setTotalPages(res.data.totalPages || 0);
+        setTotalElements(res.data.totalElements || 0);
+      }
+    } catch (err) {
+      console.error('Error searching properties:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [type, location, selectedState, minPrice, maxPrice, minArea, maxArea, bhk, sortBy, direction, page, defaultType]);
+
+  useEffect(() => {
+    fetchProperties();
+  }, [fetchProperties]);
+
+  const handleResetFilters = () => {
+    if (!defaultType) setType('');
+    setLocation('');
+    setSelectedState('');
+    setMinPrice('');
+    setMaxPrice('');
+    setMinArea('');
+    setMaxArea('');
+    setBhk('');
+    setSortBy('createdAt');
+    setDirection('desc');
+    setPage(0);
+    setSearchParams({});
+  };
+
+  const handleSortChange = (e) => {
+    const val = e.target.value;
+    if (val === 'price_asc') {
+      setSortBy('price');
+      setDirection('asc');
+    } else if (val === 'price_desc') {
+      setSortBy('price');
+      setDirection('desc');
+    } else if (val === 'area_asc') {
+      setSortBy('area');
+      setDirection('asc');
+    } else {
+      setSortBy('createdAt');
+      setDirection('desc');
+    }
+    setPage(0);
+  };
+
+  return (
+    <div style={{ padding: '40px 0 80px' }}>
+      <div className="container">
+        {/* Header */}
+        <div style={{ marginBottom: '28px' }}>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '8px' }}>
+            {pageTitle}
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.98rem' }}>
+            Showing {totalElements} verified listings across India ready for visit and booking
+          </p>
+        </div>
+
+        {/* Filter Controls Card */}
+        <div className="card" style={{ padding: '22px 24px', marginBottom: '32px', backgroundColor: 'white' }}>
+          {/* Row 1: Primary Location & Keyword Filters */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', alignItems: 'flex-end', marginBottom: '16px' }}>
+            {/* Search Location / Keyword */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Location / City / PIN / Keyword</label>
+              <div style={{ position: 'relative' }}>
+                <Search size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: 'var(--text-light)' }} />
+                <input
+                  type="text"
+                  placeholder="e.g. Bangalore, 560067, Shamshabad..."
+                  className="form-control"
+                  style={{ paddingLeft: '36px' }}
+                  value={location}
+                  onChange={(e) => { setLocation(e.target.value); setPage(0); }}
+                />
+              </div>
+            </div>
+
+            {/* State Filter (All 28 States & 8 UTs) */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>State / UT</label>
+              <select
+                className="form-control"
+                value={selectedState}
+                onChange={(e) => { setSelectedState(e.target.value); setPage(0); }}
+              >
+                <option value="">All Indian States & UTs (36)</option>
+                {statesList.map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Property Type Filter (if not locked to land/flat) */}
+            {!defaultType && (
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Property Type</label>
+                <select
+                  className="form-control"
+                  value={type}
+                  onChange={(e) => { setType(e.target.value); setPage(0); }}
+                >
+                  <option value="">All Types (Land & Flat)</option>
+                  <option value="LAND">Land / Plots</option>
+                  <option value="FLAT">Flats / Apartments</option>
+                </select>
+              </div>
+            )}
+
+            {/* BHK Filter (Relevant for Flats) */}
+            {(!defaultType || defaultType === 'FLAT') && (
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Bedrooms (BHK)</label>
+                <select
+                  className="form-control"
+                  value={bhk}
+                  onChange={(e) => { setBhk(e.target.value); setPage(0); }}
+                >
+                  <option value="">Any BHK</option>
+                  <option value="1">1 BHK</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3">3 BHK</option>
+                  <option value="4">4+ BHK</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Row 2: Price Range, Area & Sorting */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', alignItems: 'flex-end', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
+            {/* Min Price */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Min Price (₹)</label>
+              <input
+                type="number"
+                placeholder="Min ₹"
+                className="form-control"
+                value={minPrice}
+                onChange={(e) => { setMinPrice(e.target.value); setPage(0); }}
+              />
+            </div>
+
+            {/* Max Price */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Max Price (₹)</label>
+              <input
+                type="number"
+                placeholder="Max ₹"
+                className="form-control"
+                value={maxPrice}
+                onChange={(e) => { setMaxPrice(e.target.value); setPage(0); }}
+              />
+            </div>
+
+            {/* Min Area */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>
+                {defaultType === 'LAND' ? 'Min Area (Sq. Yards)' : defaultType === 'FLAT' ? 'Min Area (Sq. Ft)' : 'Min Area (Sq.Ft / Yds)'}
+              </label>
+              <input
+                type="number"
+                placeholder="Min Area"
+                className="form-control"
+                value={minArea}
+                onChange={(e) => { setMinArea(e.target.value); setPage(0); }}
+              />
+            </div>
+
+            {/* Max Area */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>
+                {defaultType === 'LAND' ? 'Max Area (Sq. Yards)' : defaultType === 'FLAT' ? 'Max Area (Sq. Ft)' : 'Max Area (Sq.Ft / Yds)'}
+              </label>
+              <input
+                type="number"
+                placeholder="Max Area"
+                className="form-control"
+                value={maxArea}
+                onChange={(e) => { setMaxArea(e.target.value); setPage(0); }}
+              />
+            </div>
+
+            {/* Sorting */}
+            <div className="form-group" style={{ marginBottom: 0 }}>
+              <label className="form-label" style={{ fontSize: '0.82rem' }}>Sort By</label>
+              <select className="form-control" onChange={handleSortChange}>
+                <option value="recent">Recently Added</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="area_asc">Area: Low to High</option>
+              </select>
+            </div>
+
+            {/* Reset Button */}
+            <div>
+              <button onClick={handleResetFilters} className="btn btn-outline btn-sm" style={{ height: '42px', width: '100%' }}>
+                <RotateCcw size={15} /> Clear Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Property Grid Results */}
+        {loading ? (
+          <LoadingSpinner message="Searching properties across India..." />
+        ) : properties.length === 0 ? (
+          <EmptyState
+            title={
+              defaultType === 'LAND'
+                ? 'No Land Properties Found'
+                : defaultType === 'FLAT'
+                ? 'No Flat Properties Found'
+                : 'No Properties Found'
+            }
+            description={
+              defaultType === 'LAND'
+                ? 'No land properties found matching your search criteria.'
+                : defaultType === 'FLAT'
+                ? 'No flat properties found matching your search criteria.'
+                : 'No properties currently available in this location. Please try another location or check again later.'
+            }
+            actionText="Clear Filters"
+            onAction={handleResetFilters}
+          />
+        ) : (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '28px', marginBottom: '40px' }}>
+              {properties.map((property) => (
+                <PropertyCard key={property.id} property={property} />
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}>
+                <button
+                  className="btn btn-outline btn-sm"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                >
+                  <ChevronLeft size={16} /> Previous
+                </button>
+                <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                  Page {page + 1} of {totalPages} ({totalElements} total)
+                </span>
+                <button
+                  className="btn btn-outline btn-sm"
+                  disabled={page >= totalPages - 1}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BrowseProperties;
