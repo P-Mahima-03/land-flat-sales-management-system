@@ -1,8 +1,14 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) => {
+  const titleId = useId();
+  const panel = useRef(null);
   useEffect(() => {
+    if (!isOpen) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    panel.current?.focus();
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) onClose();
     };
@@ -11,7 +17,8 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) 
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -22,12 +29,19 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) 
     <div className="modal-overlay" onClick={onClose}>
       <div
         className="modal-content"
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="modal-header">
-          <h3 className="modal-title">{title}</h3>
+          <h3 id={titleId} className="modal-title">{title}</h3>
           <button
+            type="button"
+            aria-label="Close dialog"
             onClick={onClose}
             style={{
               color: 'var(--text-muted)',
