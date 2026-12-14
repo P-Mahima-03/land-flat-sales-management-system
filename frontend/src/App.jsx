@@ -18,6 +18,7 @@ import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import OwnerDashboard from './pages/OwnerDashboard';
 import CustomerDashboard from './pages/CustomerDashboard';
+import CompareProperties from './pages/CompareProperties';
 import AddEditProperty from './pages/AddEditProperty';
 
 // Role-based Protected Route Component
@@ -52,6 +53,7 @@ export const App = () => {
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Home />} />
+              <Route path="/compare" element={<CompareProperties />} />
               <Route path="/properties" element={<BrowseProperties />} />
               <Route path="/lands" element={<LandListings />} />
               <Route path="/flats" element={<FlatListings />} />
