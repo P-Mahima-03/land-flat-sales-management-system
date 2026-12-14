@@ -33,6 +33,13 @@ public class FileStorageService {
             throw new BadRequestException("Failed to store empty file");
         }
 
+        if (!"properties".equals(subDirectory) && !"documents".equals(subDirectory)) {
+            throw new BadRequestException("Unsupported upload category");
+        }
+        if (file.getSize() > 25L * 1024 * 1024) {
+            throw new BadRequestException("File exceeds 25 MB");
+        }
+
         String originalFilename = StringUtils.cleanPath(file.getOriginalFilename() != null ? file.getOriginalFilename() : "file");
         String extension = "";
         int dotIndex = originalFilename.lastIndexOf('.');
@@ -56,7 +63,9 @@ public class FileStorageService {
             }
 
             Path destinationPath = targetLocation.resolve(uniqueFilename);
-            Files.copy(file.getInputStream(), destinationPath, StandardCopyOption.REPLACE_EXISTING);
+            try (var stream = file.getInputStream()) {
+                Files.copy(stream, destinationPath, StandardCopyOption.REPLACE_EXISTING);
+            }
 
             return "/uploads/" + subDirectory + "/" + uniqueFilename;
         } catch (IOException ex) {
