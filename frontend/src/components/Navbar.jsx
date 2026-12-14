@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useShortlist } from '../hooks/useShortlist';
 import NotificationDropdown from './NotificationDropdown';
 import { Home, Compass, Layers, Building2, User, LogOut, PlusCircle } from 'lucide-react';
 
 export const Navbar = () => {
   const { user, token, logout, isAdmin, isOwner, unreadCount, fetchUnreadCount, getDashboardPath } = useAuth();
   const navigate = useNavigate();
+  const { ids } = useShortlist();
 
   const handleLogout = () => {
     logout();
@@ -54,6 +56,7 @@ export const Navbar = () => {
 
         {/* Right Actions */}
         <div className="nav-actions">
+          <Link to="/compare" className="btn btn-outline btn-sm">Compare ({ids.length})</Link>
           {token && user ? (
             <>
               {/* Add property quick button for owner/admin */}
