@@ -9,6 +9,8 @@ import com.realestate.enums.PropertyType;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
+import com.realestate.util.SearchValidation;
+import java.util.Locale;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,16 +52,16 @@ public class PropertySpecification {
 
             // Free-text location keyword search: matches locality, city, district, state, pinCode, or title
             if (location != null && !location.trim().isEmpty()) {
-                String rawTerm = location.trim().toLowerCase();
-                String term = "%" + rawTerm + "%";
+                String rawTerm = location.trim().toLowerCase(Locale.ROOT);
+                String term = SearchValidation.literalPattern(location);
 
                 List<Predicate> orMatches = new ArrayList<>();
-                orMatches.add(cb.like(cb.lower(root.get("location")), term));
-                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("city"), "")), term));
-                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("district"), "")), term));
-                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("state"), "")), term));
-                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("pinCode"), "")), term));
-                orMatches.add(cb.like(cb.lower(root.get("title")), term));
+                orMatches.add(cb.like(cb.lower(root.get("location")), term, '!'));
+                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("city"), "")), term, '!'));
+                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("district"), "")), term, '!'));
+                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("state"), "")), term, '!'));
+                orMatches.add(cb.like(cb.lower(cb.coalesce(root.get("pinCode"), "")), term, '!'));
+                orMatches.add(cb.like(cb.lower(root.get("title")), term, '!'));
 
                 // Support popular Indian city aliases (e.g. Bengaluru <-> Bangalore, Gurugram <-> Gurgaon, etc.)
                 if (rawTerm.contains("bengaluru")) {
@@ -79,26 +81,26 @@ public class PropertySpecification {
 
             // Explicit state filter
             if (state != null && !state.trim().isEmpty()) {
-                predicates.add(cb.like(cb.lower(root.get("state")), "%" + state.trim().toLowerCase() + "%"));
+                predicates.add(cb.like(cb.lower(root.get("state")), SearchValidation.literalPattern(state), '!'));
             }
 
             // Explicit city filter
             if (city != null && !city.trim().isEmpty()) {
-                String term = "%" + city.trim().toLowerCase() + "%";
+                String term = SearchValidation.literalPattern(city);
                 predicates.add(cb.or(
-                        cb.like(cb.lower(cb.coalesce(root.get("city"), "")), term),
-                        cb.like(cb.lower(root.get("location")), term)
+                        cb.like(cb.lower(cb.coalesce(root.get("city"), "")), term, '!'),
+                        cb.like(cb.lower(root.get("location")), term, '!')
                 ));
             }
 
             // Explicit district filter
             if (district != null && !district.trim().isEmpty()) {
-                predicates.add(cb.like(cb.lower(cb.coalesce(root.get("district"), "")), "%" + district.trim().toLowerCase() + "%"));
+                predicates.add(cb.like(cb.lower(cb.coalesce(root.get("district"), "")), SearchValidation.literalPattern(district), '!'));
             }
 
             // Explicit PIN code filter
             if (pinCode != null && !pinCode.trim().isEmpty()) {
-                predicates.add(cb.like(root.get("pinCode"), "%" + pinCode.trim() + "%"));
+                predicates.add(cb.like(root.get("pinCode"), SearchValidation.literalPattern(pinCode), '!'));
             }
 
             // Price range filter
@@ -130,7 +132,7 @@ public class PropertySpecification {
                         predicates.add(cb.lessThanOrEqualTo(flatJoin.get("totalAreaSqFt"), maxArea));
                     }
                     if (bhk != null) {
-                        predicates.add(cb.equal(flatJoin.get("bhk"), bhk));
+                        predicates.add(bhk == 4 ? cb.greaterThanOrEqualTo(flatJoin.<Integer>get("bhk"), 4) : cb.equal(flatJoin.get("bhk"), bhk));
                     }
                 }
             } else {
@@ -151,7 +153,7 @@ public class PropertySpecification {
                         ));
                     }
                     if (bhk != null) {
-                        predicates.add(cb.equal(flatJoin.get("bhk"), bhk));
+                        predicates.add(bhk == 4 ? cb.greaterThanOrEqualTo(flatJoin.<Integer>get("bhk"), 4) : cb.equal(flatJoin.get("bhk"), bhk));
                     }
                 }
             }
