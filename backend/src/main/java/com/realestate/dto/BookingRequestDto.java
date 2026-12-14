@@ -1,6 +1,6 @@
 package com.realestate.dto;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public class BookingRequestDto {
@@ -8,8 +8,13 @@ public class BookingRequestDto {
     @NotNull(message = "Property ID is required")
     private Long propertyId;
 
+    @Positive
+    @Digits(integer = 12, fraction = 2)
     private BigDecimal offerPrice;
+    @PositiveOrZero
+    @Digits(integer = 12, fraction = 2)
     private BigDecimal tokenAmount;
+    @Size(max = 500)
     private String customerNote;
 
     public BookingRequestDto() {}

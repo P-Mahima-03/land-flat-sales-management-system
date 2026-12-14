@@ -2,6 +2,8 @@ package com.realestate.dto;
 
 import com.realestate.enums.PropertyType;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -11,6 +13,7 @@ import java.util.List;
 public class PropertyRequestDto {
 
     @NotBlank(message = "Property title is required")
+    @Size(max = 200)
     private String title;
 
     private String description;
@@ -20,17 +23,24 @@ public class PropertyRequestDto {
 
     @NotNull(message = "Price is required")
     @Positive(message = "Price must be positive")
+    @Digits(integer = 12, fraction = 2)
     private BigDecimal price;
 
     @NotBlank(message = "Location/City is required")
+    @Size(max = 100)
     private String location;
 
     @NotBlank(message = "Complete address is required")
+    @Size(max = 255)
     private String address;
 
+    @Size(max = 100)
     private String city;
+    @Size(max = 100)
     private String district;
+    @Size(max = 100)
     private String state;
+    @Size(max = 20)
     private String pinCode;
     private boolean featured;
 

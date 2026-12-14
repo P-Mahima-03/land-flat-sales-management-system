@@ -1,7 +1,7 @@
 package com.realestate.dto;
 
 import com.realestate.enums.VisitType;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
 public class VisitRequestDto {
@@ -13,11 +13,14 @@ public class VisitRequestDto {
     private VisitType visitType;
 
     @NotNull(message = "Preferred visit date is required")
+    @FutureOrPresent
     private LocalDate preferredDate;
 
-    @NotNull(message = "Preferred time slot is required")
+    @NotBlank(message = "Preferred time slot is required")
+    @Size(max = 50)
     private String preferredTimeSlot;
 
+    @Size(max = 500)
     private String customerNotes;
 
     public VisitRequestDto() {}
