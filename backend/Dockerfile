@@ -3,7 +3,7 @@
 # ==============================================================================
 
 # Stage 1: Build Application
-FROM maven:3.9.9-eclipse-temurin-23-alpine AS build
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
 WORKDIR /workspace
 
 # Cache maven dependencies
@@ -15,7 +15,7 @@ COPY src ./src
 RUN mvn clean package -DskipTests
 
 # Stage 2: Lightweight Production Runtime
-FROM eclipse-temurin:23-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Security: Run as dedicated non-root user
