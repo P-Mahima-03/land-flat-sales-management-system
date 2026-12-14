@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
+import PurchaseEstimate from '../components/PurchaseEstimate';
 import {
   MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck,
   FileText, Building2, Layers, Phone, Mail
@@ -427,6 +428,7 @@ export const PropertyDetails = () => {
 
           {/* Action Sidebar */}
           <div style={{ position: 'sticky', top: '90px' }}>
+            <PurchaseEstimate price={property.price} />
             {/* Booking & Visit Card */}
             <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
               <div style={{ marginBottom: '20px', textAlign: 'center' }}>
