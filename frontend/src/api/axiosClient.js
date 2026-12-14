@@ -9,6 +9,7 @@ export const API_BASE_URL = typeof import.meta.env.VITE_API_URL === 'string'
 
 const axiosClient = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -33,7 +34,11 @@ axiosClient.interceptors.response.use(
     return response.data;
   },
   (error) => {
-    const message = error.response?.data?.message || error.message || 'An unexpected error occurred';
+    const payload = error.response?.data;
+    const fields = payload?.message === 'Validation failed' && payload.data && typeof payload.data === 'object'
+      ? Object.values(payload.data).join('; ') : '';
+    const message = fields || payload?.message || (error.code === 'ECONNABORTED'
+      ? 'The request timed out. Please try again.' : error.message) || 'An unexpected error occurred';
     if (error.response?.status === 401) {
       // If unauthorized token, clear token if expired
       if (localStorage.getItem('token') && !window.location.pathname.includes('/login')) {
