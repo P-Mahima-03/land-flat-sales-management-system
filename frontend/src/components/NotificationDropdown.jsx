@@ -7,17 +7,19 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const res = await notificationApi.getAll({ page: 0, size: 8 });
       if (res.success && res.data?.content) {
         setNotifications(res.data.content);
       }
     } catch (err) {
-      console.error('Failed to load notifications:', err);
+      setError(err.message || 'Unable to load notifications');
     } finally {
       setLoading(false);
     }
@@ -38,7 +40,7 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
       );
       if (onRefreshCount) onRefreshCount();
     } catch (err) {
-      console.error(err);
+      setError(err.message || 'Unable to update notifications');
     }
   };
 
@@ -48,7 +50,7 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       if (onRefreshCount) onRefreshCount();
     } catch (err) {
-      console.error(err);
+      setError(err.message || 'Unable to update notifications');
     }
   };
 
@@ -56,7 +58,7 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
     if (!n.read) {
       notificationApi.markAsRead(n.id).then(() => {
         if (onRefreshCount) onRefreshCount();
-      });
+      }).catch(err => setError(err.message || 'Unable to mark notification read'));
     }
     setIsOpen(false);
     if (n.relatedEntityType === 'BOOKING' || n.relatedEntityType === 'REGISTRATION') {
@@ -75,6 +77,7 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
         onClick={() => setIsOpen(!isOpen)}
         title="Notifications"
         aria-label="Notifications"
+        aria-expanded={isOpen}
       >
         <Bell size={20} />
         {unreadCount > 0 && <span className="notif-badge">{unreadCount > 9 ? '9+' : unreadCount}</span>}
@@ -100,6 +103,7 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
             </div>
 
             <div className="notif-list">
+              {error && <div role="alert" style={{ padding: 12 }}>{error} <button type="button" onClick={fetchNotifications}>Retry</button></div>}
               {loading ? (
                 <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
                   Loading notifications...
@@ -113,6 +117,9 @@ export const NotificationDropdown = ({ unreadCount, onRefreshCount }) => {
                   <div
                     key={n.id}
                     className={`notif-item ${!n.read ? 'unread' : ''}`}
+                    tabIndex={0}
+                    role="button"
+                    onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); handleNotificationClick(n); } }}
                     onClick={() => handleNotificationClick(n)}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
