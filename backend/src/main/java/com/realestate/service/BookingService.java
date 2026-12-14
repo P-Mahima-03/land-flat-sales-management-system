@@ -75,6 +75,11 @@ public class BookingService {
             throw new BadRequestException("You already have an active or pending booking request for this property");
         }
 
+        var offer = request.getOfferPrice() != null ? request.getOfferPrice() : property.getPrice();
+        if (offer.signum() <= 0 || (request.getTokenAmount() != null &&
+                (request.getTokenAmount().signum() < 0 || request.getTokenAmount().compareTo(offer) > 0))) {
+            throw new BadRequestException("Token amount must be between zero and the offer price");
+        }
         Booking booking = new Booking();
         String ref = "BK-" + System.currentTimeMillis() % 1000000 + "-" + UUID.randomUUID().toString().substring(0, 4).toUpperCase();
         booking.setBookingReference(ref);
@@ -134,6 +139,15 @@ public class BookingService {
 
         BookingStatus newStatus = dto.getStatus();
         Property property = booking.getProperty();
+        BookingStatus previousStatus = booking.getStatus();
+        if (previousStatus == BookingStatus.COMPLETED || previousStatus == BookingStatus.REJECTED
+                || previousStatus == BookingStatus.CANCELLED) {
+            throw new BadRequestException("Closed bookings cannot be changed");
+        }
+        if (newStatus == BookingStatus.COMPLETED && previousStatus != BookingStatus.IN_PROGRESS
+                && previousStatus != BookingStatus.ACCEPTED) {
+            throw new BadRequestException("Only active deals can be completed");
+        }
 
         // Customer can only cancel a pending booking
         if (isCustomer && !isOwner && !isAdmin) {
@@ -147,7 +161,8 @@ public class BookingService {
             booking.setCancellationReason(dto.getRemarks());
 
             // If it was in progress, release property back to AVAILABLE
-            if (property.getStatus() == PropertyStatus.UNDER_OFFER || property.getStatus() == PropertyStatus.BOOKED) {
+            if ((previousStatus == BookingStatus.IN_PROGRESS || previousStatus == BookingStatus.ACCEPTED)
+                    && (property.getStatus() == PropertyStatus.UNDER_OFFER || property.getStatus() == PropertyStatus.BOOKED)) {
                 property.setStatus(PropertyStatus.AVAILABLE);
                 propertyRepository.save(property);
             }
@@ -280,7 +295,8 @@ public class BookingService {
             booking.setCancellationReason(dto.getRemarks());
 
             // Release property back to AVAILABLE if this booking was active
-            if (property.getStatus() == PropertyStatus.UNDER_OFFER || property.getStatus() == PropertyStatus.BOOKED) {
+            if ((previousStatus == BookingStatus.IN_PROGRESS || previousStatus == BookingStatus.ACCEPTED)
+                    && (property.getStatus() == PropertyStatus.UNDER_OFFER || property.getStatus() == PropertyStatus.BOOKED)) {
                 property.setStatus(PropertyStatus.AVAILABLE);
                 propertyRepository.save(property);
             }
