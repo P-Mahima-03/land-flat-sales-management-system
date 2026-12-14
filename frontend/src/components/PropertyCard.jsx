@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Heart, BedDouble, Bath, Maximize2 } from 'lucide-react';
 import { getImageUrl, propertyApi } from '../api/endpoints';
+import CompareButton from './CompareButton';
 import { useAuth } from '../context/AuthContext';
 
 export const formatPrice = (price) => {
@@ -101,6 +102,7 @@ export const PropertyCard = ({ property, onFavouriteToggle }) => {
 
       <div className="property-card-body">
         {favError && <p role="alert">{favError}</p>}
+        <CompareButton propertyId={property.id} />
         <div className="property-card-price">{formatPrice(property.price)}</div>
         <h3 className="property-card-title" title={property.title}>
           <Link to={`/properties/${property.id}`}>{property.title}</Link>
