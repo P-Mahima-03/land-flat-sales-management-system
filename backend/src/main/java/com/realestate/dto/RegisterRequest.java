@@ -10,20 +10,24 @@ public class RegisterRequest {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Valid email address is required")
+    @Size(max = 120)
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters")
+    @Size(min = 6, max = 72, message = "Password must contain 6 to 72 characters")
     private String password;
 
     @NotBlank(message = "Full name is required")
+    @Size(max = 100)
     private String fullName;
 
+    @Size(max = 20)
     private String phone;
 
     @NotNull(message = "Role is required")
     private Role role; // ROLE_OWNER or ROLE_CUSTOMER
 
+    @Size(max = 255)
     private String address;
 
     public RegisterRequest() {}
