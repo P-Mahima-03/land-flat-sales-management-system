@@ -239,7 +239,7 @@ export const Home = () => {
       <section style={{ padding: '70px 0', backgroundColor: 'var(--primary-dark)', color: 'white' }}>
         <div className="container" style={{ textAlign: 'center', maxWidth: '780px' }}>
           <h2 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '16px' }}>
-            Are You a Landowner or Flat Owner?
+            Ready to List Your Property?
           </h2>
           <p style={{ color: '#94A3B8', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '32px' }}>
             List your properties with verified legal documents, manage incoming booking inquiries, schedule customer visits, and supervise your deal pipeline seamlessly.
