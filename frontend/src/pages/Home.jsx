@@ -100,7 +100,7 @@ export const Home = () => {
                 onChange={(e) => setSearchType(e.target.value)}
                 style={{ width: '100%', border: 'none', outline: 'none', fontSize: '0.95rem', color: 'var(--text-main)', background: 'transparent' }}
               >
-                <option value="">All Property Types</option>
+                <option value="">Choose Property Type</option>
                 <option value="LAND">Land / Plots</option>
                 <option value="FLAT">Flats / Apartments</option>
               </select>
