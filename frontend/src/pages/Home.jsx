@@ -61,7 +61,7 @@ export const Home = () => {
             marginBottom: '20px',
             border: '1px solid rgba(255, 255, 255, 0.25)'
           }}>
-            <ShieldCheck size={18} style={{ color: '#34D399' }} /> Verified Land Plots & Luxury Apartments
+            <ShieldCheck size={18} style={{ color: '#34D399' }} /> Verified Properties for Every Lifestyle
           </div>
 
           <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.4rem)', fontWeight: 800, lineHeight: 1.15, marginBottom: '18px', letterSpacing: '-0.5px' }}>
