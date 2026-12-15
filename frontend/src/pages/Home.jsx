@@ -164,7 +164,7 @@ export const Home = () => {
             <LoadingSpinner message="Loading properties from database..." />
           ) : featuredProperties.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', background: 'white', borderRadius: 'var(--radius-lg)' }}>
-              No properties available at the moment.
+              No properties are available right now. Please check back soon.
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '28px' }}>
