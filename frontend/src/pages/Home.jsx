@@ -69,7 +69,7 @@ export const Home = () => {
           </h1>
 
           <p style={{ fontSize: 'clamp(1rem, 2vw, 1.25rem)', color: '#E2E8F0', maxWidth: '720px', margin: '0 auto 36px', lineHeight: 1.6 }}>
-            Browse verified land plots, residential apartments, and commercial parcels. Schedule video walk-throughs or site visits, book properties securely, and track your 7-stage registration timeline live.
+            Explore verified land plots, apartments, and commercial properties. Schedule virtual or in-person visits, book securely, and follow your 7-stage registration progress.
           </p>
 
           {/* Search Box */}
