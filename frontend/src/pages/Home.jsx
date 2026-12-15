@@ -123,7 +123,7 @@ export const Home = () => {
               </div>
               <div>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '4px' }}>Land & Plots</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Villa plots, agricultural farms, commercial parcels with survey details</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Explore residential plots, agricultural land, and commercial sites with survey details</p>
                 <span style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '8px' }}>
                   Explore Land Listings <ArrowRight size={14} />
                 </span>
