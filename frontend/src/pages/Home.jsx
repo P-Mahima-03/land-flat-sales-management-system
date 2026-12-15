@@ -156,7 +156,7 @@ export const Home = () => {
               <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Browse carefully selected, verified properties ready for your next move</p>
             </div>
             <Link to="/properties" className="btn btn-outline-primary btn-sm">
-              View All Properties ({featuredProperties.length})
+              Browse All Properties ({featuredProperties.length})
             </Link>
           </div>
 
