@@ -204,7 +204,7 @@ export const Home = () => {
               <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'var(--accent-light)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', fontWeight: 800, fontSize: '1.25rem' }}>
                 2
               </div>
-              <h4 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>Schedule Visits</h4>
+              <h4 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>Plan Your Property Visit</h4>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
                 Request online video walk-throughs or in-person site visits with instant owner confirmations and Google Meet links.
               </p>
