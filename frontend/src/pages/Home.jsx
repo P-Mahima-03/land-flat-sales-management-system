@@ -161,7 +161,7 @@ export const Home = () => {
           </div>
 
           {loading ? (
-            <LoadingSpinner message="Loading properties from database..." />
+            <LoadingSpinner message="Loading available properties..." />
           ) : featuredProperties.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '40px', background: 'white', borderRadius: 'var(--radius-lg)' }}>
               No properties are available right now. Please check back soon.
