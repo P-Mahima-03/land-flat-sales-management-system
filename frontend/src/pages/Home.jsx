@@ -151,7 +151,7 @@ export const Home = () => {
         <div className="container">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '36px', flexWrap: 'wrap', gap: '16px' }}>
             <div>
-              <span className="badge badge-flat" style={{ marginBottom: '8px' }}>Top Listings</span>
+              <span className="badge badge-flat" style={{ marginBottom: '8px' }}>Featured Collection</span>
               <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)' }}>Explore Our Featured Properties</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Browse carefully selected, verified properties ready for your next move</p>
             </div>
