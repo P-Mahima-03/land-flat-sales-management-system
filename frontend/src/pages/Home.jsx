@@ -65,7 +65,7 @@ export const Home = () => {
           </div>
 
           <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.4rem)', fontWeight: 800, lineHeight: 1.15, marginBottom: '18px', letterSpacing: '-0.5px' }}>
-            Find Your Dream Land or Flat with End-to-End Deal Security
+            Discover Verified Land and Flats with Confidence
           </h1>
 
           <p style={{ fontSize: 'clamp(1rem, 2vw, 1.25rem)', color: '#E2E8F0', maxWidth: '720px', margin: '0 auto 36px', lineHeight: 1.6 }}>
