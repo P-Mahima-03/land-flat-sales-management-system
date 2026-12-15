@@ -246,7 +246,7 @@ export const Home = () => {
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/register?role=ROLE_OWNER" className="btn btn-accent btn-lg">
-              List Your Property with Us
+              Start Listing Your Property
             </Link>
             <Link to="/contact" className="btn btn-outline btn-lg" style={{ color: 'white', borderColor: '#475569' }}>
               Contact Our Property Team
