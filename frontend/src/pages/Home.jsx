@@ -215,7 +215,7 @@ export const Home = () => {
               <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#FEF3C7', color: '#B45309', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px', fontWeight: 800, fontSize: '1.25rem' }}>
                 3
               </div>
-              <h4 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>Book & Deal In Progress</h4>
+              <h4 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>Secure Your Property Booking</h4>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
                 Submit a booking offer. Once the owner accepts, the deal safely moves to IN_PROGRESS, preventing conflicting bids.
               </p>
