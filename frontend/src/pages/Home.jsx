@@ -180,7 +180,7 @@ export const Home = () => {
       <section style={{ backgroundColor: 'white', padding: '80px 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', maxWidth: '640px', margin: '0 auto 52px' }}>
-            <span className="badge badge-land" style={{ marginBottom: '8px' }}>Simple & Transparent</span>
+            <span className="badge badge-land" style={{ marginBottom: '8px' }}>A Clear and Simple Process</span>
             <h2 style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--primary)' }}>Your Journey to Property Ownership</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '8px' }}>
               Every step from initial discovery to legal ownership registration is tracked with transparent audit trails.
