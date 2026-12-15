@@ -107,7 +107,7 @@ export const Home = () => {
             </div>
 
             <button type="submit" className="btn btn-primary" style={{ padding: '12px 28px' }}>
-              <Search size={18} /> Search Properties
+              <Search size={18} /> Find Properties
             </button>
           </form>
         </div>
