@@ -242,7 +242,7 @@ export const Home = () => {
             Ready to List Your Property?
           </h2>
           <p style={{ color: '#94A3B8', fontSize: '1.05rem', lineHeight: 1.6, marginBottom: '32px' }}>
-            List your properties with verified legal documents, manage incoming booking inquiries, schedule customer visits, and supervise your deal pipeline seamlessly.
+            Showcase verified properties, connect with interested buyers, manage bookings, and track every deal with ease.
           </p>
           <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/register?role=ROLE_OWNER" className="btn btn-accent btn-lg">
