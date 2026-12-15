@@ -183,7 +183,7 @@ export const Home = () => {
             <span className="badge badge-land" style={{ marginBottom: '8px' }}>A Clear and Simple Process</span>
             <h2 style={{ fontSize: '2.1rem', fontWeight: 800, color: 'var(--primary)' }}>Your Journey to Property Ownership</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '1rem', marginTop: '8px' }}>
-              Track every stage, from exploring properties to completing your ownership registration, with clear updates.
+              Follow each step of your property journey with transparent progress updates.
             </p>
           </div>
 
