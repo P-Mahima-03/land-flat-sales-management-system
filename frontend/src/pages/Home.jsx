@@ -87,7 +87,7 @@ export const Home = () => {
               <MapPin size={20} style={{ color: 'var(--accent)' }} />
               <input
                 type="text"
-                placeholder="City, locality, state, or PIN code (e.g. Bangalore, Hyderabad, 560067)"
+                placeholder="Enter city, area, state, or PIN code"
                 value={searchLocation}
                 onChange={(e) => setSearchLocation(e.target.value)}
                 style={{ width: '100%', border: 'none', outline: 'none', fontSize: '0.98rem', color: 'var(--text-main)' }}
