@@ -136,7 +136,7 @@ export const Home = () => {
               </div>
               <div>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '4px' }}>Flats & Apartments</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Discover modern apartments, gated communities, and spacious homes with premium amenities</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>Explore modern apartments, gated communities, and comfortable homes with quality amenities</p>
                 <span style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '8px' }}>
                   Explore Flat Listings <ArrowRight size={14} />
                 </span>
