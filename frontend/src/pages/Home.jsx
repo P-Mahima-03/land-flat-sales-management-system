@@ -153,7 +153,7 @@ export const Home = () => {
             <div>
               <span className="badge badge-flat" style={{ marginBottom: '8px' }}>Featured Collection</span>
               <h2 style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)' }}>Discover Properties Worth Exploring</h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Browse carefully selected, verified properties ready for your next move</p>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>Explore verified properties selected to help you find your ideal space</p>
             </div>
             <Link to="/properties" className="btn btn-outline-primary btn-sm">
               Browse All Properties ({featuredProperties.length})
