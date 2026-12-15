@@ -249,7 +249,7 @@ export const Home = () => {
               List Your Property with Us
             </Link>
             <Link to="/contact" className="btn btn-outline btn-lg" style={{ color: 'white', borderColor: '#475569' }}>
-              Contact Our Property Team
+              Get in Touch with Our Team
             </Link>
           </div>
         </div>
