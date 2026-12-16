@@ -4,7 +4,7 @@ import {
   copyPropertyLink,
   getPropertyLinkFeedback,
   PROPERTY_LINK_FEEDBACK_DURATION,
-  schedulePropertyLinkFeedbackClear
+  scheduleCopyFeedbackClear
 } from '../src/utils/propertyLink.js';
 
 test('copies the current property URL through the Clipboard API', async () => {
@@ -43,7 +43,7 @@ test('provides accessible feedback and keeps success feedback temporary', () => 
   let scheduledDelay;
   let clearedTimer;
   let feedback = 'copied';
-  const cleanup = schedulePropertyLinkFeedbackClear(
+  const cleanup = scheduleCopyFeedbackClear(
     (value) => { feedback = value; },
     (callback, delay) => {
       onTimeout = callback;
