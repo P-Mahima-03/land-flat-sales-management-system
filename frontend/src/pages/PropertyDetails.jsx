@@ -6,9 +6,15 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
 import PurchaseEstimate from '../components/PurchaseEstimate';
-import { copyPropertyLink, getPropertyLinkFeedback, schedulePropertyLinkFeedbackClear } from '../utils/propertyLink';
 import {
-  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck, Share2,
+  copyPropertyLink,
+  copyTextToClipboard,
+  getPropertyAddressFeedback,
+  getPropertyLinkFeedback,
+  scheduleCopyFeedbackClear
+} from '../utils/propertyLink';
+import {
+  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck, Share2, Copy,
   FileText, Building2, Layers, Phone, Mail
 } from 'lucide-react';
 
@@ -21,7 +27,10 @@ export const PropertyDetails = () => {
   const [loading, setLoading] = useState(true);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [shareResult, setShareResult] = useState(null);
+  const [addressCopyResult, setAddressCopyResult] = useState(null);
   const fallbackLinkInput = useRef(null);
+  const addressText = useRef(null);
+  const fallbackAddressInput = useRef(null);
 
   // Modals state
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -62,7 +71,7 @@ export const PropertyDetails = () => {
 
   useEffect(() => {
     if (shareResult?.status !== 'copied') return undefined;
-    return schedulePropertyLinkFeedbackClear(setShareResult);
+    return scheduleCopyFeedbackClear(setShareResult);
   }, [shareResult]);
 
   useEffect(() => {
@@ -72,8 +81,24 @@ export const PropertyDetails = () => {
     }
   }, [shareResult]);
 
+  useEffect(() => {
+    if (addressCopyResult?.status !== 'copied') return undefined;
+    return scheduleCopyFeedbackClear(setAddressCopyResult);
+  }, [addressCopyResult]);
+
+  useEffect(() => {
+    if (addressCopyResult?.status === 'fallback') {
+      fallbackAddressInput.current?.focus();
+      fallbackAddressInput.current?.select();
+    }
+  }, [addressCopyResult]);
+
   const handleShareProperty = async () => {
     setShareResult(await copyPropertyLink(window.location.href));
+  };
+
+  const handleCopyAddress = async () => {
+    setAddressCopyResult(await copyTextToClipboard(addressText.current?.textContent || ''));
   };
 
   const handleBookingSubmit = async (e) => {
@@ -178,6 +203,7 @@ export const PropertyDetails = () => {
 
   const isOwnerOfThis = user && property.owner && user.id === property.owner.id;
   const shareFeedback = getPropertyLinkFeedback(shareResult?.status);
+  const addressFeedback = getPropertyAddressFeedback(addressCopyResult?.status);
 
   return (
     <div style={{ padding: '40px 0 80px' }}>
@@ -249,12 +275,39 @@ export const PropertyDetails = () => {
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.95rem', flexWrap: 'wrap' }}>
               <MapPin size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-              <span>{property.address}</span>
-              {property.location && <span>, {property.location}</span>}
-              {property.city && property.city !== property.location && <span>, {property.city}</span>}
-              {property.district && <span> ({property.district} Dist)</span>}
-              {property.state && <span>, {property.state}</span>}
-              {property.pinCode && <span> - {property.pinCode}</span>}
+              <span ref={addressText} style={{ minWidth: 0 }}>
+                <span>{property.address}</span>
+                {property.location && <span>, {property.location}</span>}
+                {property.city && property.city !== property.location && <span>, {property.city}</span>}
+                {property.district && <span> ({property.district} Dist)</span>}
+                {property.state && <span>, {property.state}</span>}
+                {property.pinCode && <span> - {property.pinCode}</span>}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyAddress}
+                className="btn btn-outline btn-sm"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 8px', fontSize: '0.78rem' }}
+              >
+                <Copy size={14} /> Copy Address
+              </button>
+              {addressFeedback && (
+                <span role={addressFeedback.role} aria-live="polite" style={{ fontSize: '0.82rem' }}>
+                  {addressFeedback.message}
+                </span>
+              )}
+              {addressCopyResult?.status === 'fallback' && (
+                <input
+                  ref={fallbackAddressInput}
+                  type="text"
+                  className="form-control"
+                  aria-label="Property address"
+                  readOnly
+                  value={addressCopyResult.text}
+                  onFocus={(event) => event.target.select()}
+                  style={{ flexBasis: '100%', minWidth: 0, maxWidth: '100%' }}
+                />
+              )}
             </div>
           </div>
 
