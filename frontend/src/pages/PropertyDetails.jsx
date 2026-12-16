@@ -6,6 +6,8 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
 import PurchaseEstimate from '../components/PurchaseEstimate';
+import './PropertyDetails.css';
+import { printPropertyDetails } from '../utils/propertyPrint';
 import {
   copyPropertyLink,
   copyTextToClipboard,
@@ -14,7 +16,7 @@ import {
   scheduleCopyFeedbackClear
 } from '../utils/propertyLink';
 import {
-  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck, Share2, Copy,
+  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck, Share2, Copy, Printer,
   FileText, Building2, Layers, Phone, Mail
 } from 'lucide-react';
 
@@ -206,10 +208,10 @@ export const PropertyDetails = () => {
   const addressFeedback = getPropertyAddressFeedback(addressCopyResult?.status);
 
   return (
-    <div style={{ padding: '40px 0 80px' }}>
-      <div className="container">
+    <div className="property-details-page" style={{ padding: '40px 0 80px' }}>
+      <div className="container property-details-container">
         {/* Breadcrumb & Top Bar */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="property-details-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
             <Link to="/">Home</Link> &gt; <Link to="/properties">Properties</Link> &gt; <Link to={property.propertyType === 'LAND' ? '/lands' : '/flats'}>{property.propertyType === 'LAND' ? 'Land' : 'Flats'}</Link> &gt; <span>{property.title}</span>
           </div>
@@ -221,6 +223,14 @@ export const PropertyDetails = () => {
               style={{ display: 'flex', gap: '6px' }}
             >
               <Share2 size={16} /> Share Property
+            </button>
+            <button
+              type="button"
+              onClick={() => printPropertyDetails()}
+              className="btn btn-outline btn-sm"
+              style={{ display: 'flex', gap: '6px' }}
+            >
+              <Printer size={16} /> Print Details
             </button>
             <button
               onClick={handleToggleFav}
@@ -257,7 +267,7 @@ export const PropertyDetails = () => {
         </div>
 
         {/* Title, Badges, Price Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '20px' }}>
+        <div className="property-details-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '20px' }}>
           <div>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
               <span className={`badge ${property.propertyType === 'LAND' ? 'badge-land' : 'badge-flat'}`}>
@@ -311,7 +321,7 @@ export const PropertyDetails = () => {
             </div>
           </div>
 
-          <div style={{ textAlign: 'right' }}>
+          <div className="property-details-price" style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--primary)' }}>
               {formatPrice(property.price)}
             </div>
@@ -324,7 +334,7 @@ export const PropertyDetails = () => {
         </div>
 
         {/* Image Gallery */}
-        <div style={{ marginBottom: '40px' }}>
+        <div className="property-details-gallery" style={{ marginBottom: '40px' }}>
           <div style={{ height: '480px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: '#0F172A', marginBottom: '12px' }}>
             <img
               src={getImageUrl(imagesList[activeImageIdx]?.imageUrl)}
@@ -334,7 +344,7 @@ export const PropertyDetails = () => {
           </div>
 
           {imagesList.length > 1 && (
-            <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px' }}>
+            <div className="property-details-gallery-thumbnails" style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '8px' }}>
               {imagesList.map((img, idx) => (
                 <div
                   key={idx}
@@ -359,7 +369,7 @@ export const PropertyDetails = () => {
         </div>
 
         {/* Content & Sidebar Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '36px', alignItems: 'flex-start' }}>
+        <div className="property-details-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '36px', alignItems: 'flex-start' }}>
           {/* Main Info Column */}
           <div>
             {/* Description Card */}
@@ -530,10 +540,12 @@ export const PropertyDetails = () => {
           </div>
 
           {/* Action Sidebar */}
-          <div style={{ position: 'sticky', top: '90px' }}>
-            <PurchaseEstimate price={property.price} />
+          <div className="property-details-sidebar" style={{ position: 'sticky', top: '90px' }}>
+            <div className="property-details-print-hidden">
+              <PurchaseEstimate price={property.price} />
+            </div>
             {/* Booking & Visit Card */}
-            <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+            <div className="card property-details-print-hidden" style={{ padding: '24px', marginBottom: '24px' }}>
               <div style={{ marginBottom: '20px', textAlign: 'center' }}>
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Offered Price</span>
                 <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--primary)' }}>

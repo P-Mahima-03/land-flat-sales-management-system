@@ -1,0 +1,110 @@
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10pt;
+  }
+
+  .navbar,
+  .footer {
+    display: none !important;
+  }
+
+  .property-details-page .modal-overlay,
+  .property-details-page [role="dialog"],
+  .property-details-page button,
+  .property-details-page input,
+  .property-details-page select,
+  .property-details-page textarea,
+  .property-details-page a[href],
+  .property-details-toolbar,
+  .property-details-print-hidden,
+  .property-details-gallery-thumbnails {
+    display: none !important;
+  }
+
+  .property-details-page,
+  .property-details-page * {
+    color: #111 !important;
+    background-color: #fff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .property-details-page {
+    padding: 0 !important;
+    background: #fff !important;
+    font-size: 10pt;
+    line-height: 1.45;
+  }
+
+  .property-details-container {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .property-details-header {
+    display: block !important;
+    margin-bottom: 12px !important;
+  }
+
+  .property-details-header h1 {
+    font-size: 24pt !important;
+  }
+
+  .property-details-price {
+    margin-top: 8px;
+    text-align: left !important;
+  }
+
+  .property-details-gallery {
+    margin-bottom: 16px !important;
+  }
+
+  .property-details-gallery > div:first-child {
+    height: auto !important;
+    max-height: 220px;
+    border: 1px solid #ccc;
+    border-radius: 0 !important;
+    background: #fff !important;
+  }
+
+  .property-details-gallery img {
+    height: auto !important;
+    max-height: 220px;
+    object-fit: contain !important;
+  }
+
+  .property-details-grid {
+    display: block !important;
+  }
+
+  .property-details-sidebar {
+    position: static !important;
+    margin-top: 16px;
+  }
+
+  .property-details-page .card {
+    margin-bottom: 12px !important;
+    padding: 14px !important;
+    border: 1px solid #bbb !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+  }
+
+  .property-details-page .badge {
+    border: 1px solid #777;
+    background: #fff !important;
+  }
+
+  .property-details-page h1,
+  .property-details-page h2,
+  .property-details-page h3,
+  .property-details-page h4 {
+    break-after: avoid;
+  }
+}
