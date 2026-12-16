@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { propertyApi, bookingApi, visitApi, getImageUrl } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
@@ -6,8 +6,9 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
 import PurchaseEstimate from '../components/PurchaseEstimate';
+import { copyPropertyLink, getPropertyLinkFeedback, schedulePropertyLinkFeedbackClear } from '../utils/propertyLink';
 import {
-  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck,
+  MapPin, Heart, Calendar, Video, CheckCircle2, ShieldCheck, Share2,
   FileText, Building2, Layers, Phone, Mail
 } from 'lucide-react';
 
@@ -19,6 +20,8 @@ export const PropertyDetails = () => {
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [shareResult, setShareResult] = useState(null);
+  const fallbackLinkInput = useRef(null);
 
   // Modals state
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -56,6 +59,22 @@ export const PropertyDetails = () => {
     };
     fetchProperty();
   }, [id]);
+
+  useEffect(() => {
+    if (shareResult?.status !== 'copied') return undefined;
+    return schedulePropertyLinkFeedbackClear(setShareResult);
+  }, [shareResult]);
+
+  useEffect(() => {
+    if (shareResult?.status === 'fallback') {
+      fallbackLinkInput.current?.focus();
+      fallbackLinkInput.current?.select();
+    }
+  }, [shareResult]);
+
+  const handleShareProperty = async () => {
+    setShareResult(await copyPropertyLink(window.location.href));
+  };
 
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
@@ -158,6 +177,7 @@ export const PropertyDetails = () => {
     : [];
 
   const isOwnerOfThis = user && property.owner && user.id === property.owner.id;
+  const shareFeedback = getPropertyLinkFeedback(shareResult?.status);
 
   return (
     <div style={{ padding: '40px 0 80px' }}>
@@ -168,7 +188,14 @@ export const PropertyDetails = () => {
             <Link to="/">Home</Link> &gt; <Link to="/properties">Properties</Link> &gt; <Link to={property.propertyType === 'LAND' ? '/lands' : '/flats'}>{property.propertyType === 'LAND' ? 'Land' : 'Flats'}</Link> &gt; <span>{property.title}</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              onClick={handleShareProperty}
+              className="btn btn-outline btn-sm"
+              style={{ display: 'flex', gap: '6px' }}
+            >
+              <Share2 size={16} /> Share Property
+            </button>
             <button
               onClick={handleToggleFav}
               className={`btn btn-outline btn-sm ${property.favourite ? 'active' : ''}`}
@@ -177,6 +204,29 @@ export const PropertyDetails = () => {
               <Heart size={16} fill={property.favourite ? '#EF4444' : 'none'} color={property.favourite ? '#EF4444' : 'currentColor'} />
               {property.favourite ? 'Saved' : 'Save'}
             </button>
+            {shareFeedback && (
+              <span
+                role={shareFeedback.role}
+                aria-live="polite"
+                style={{ color: shareResult.status === 'copied' ? 'var(--success)' : 'var(--text-muted)', fontSize: '0.85rem' }}
+              >
+                {shareFeedback.message}
+              </span>
+            )}
+            {shareResult?.status === 'fallback' && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexBasis: '100%', minWidth: 0 }}>
+                <input
+                  ref={fallbackLinkInput}
+                  type="text"
+                  className="form-control"
+                  aria-label="Property listing link"
+                  readOnly
+                  value={shareResult.url}
+                  onFocus={(event) => event.target.select()}
+                  style={{ minWidth: 0, maxWidth: '100%' }}
+                />
+              </div>
+            )}
           </div>
         </div>
 
