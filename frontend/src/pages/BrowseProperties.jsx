@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { validateFilters } from '../utils/searchFilters';
 import { propertyApi, locationApi } from '../api/endpoints';
+import SavedSearches from '../components/SavedSearches';
 import ShareSearch from '../components/ShareSearch';
 import {readSort} from '../utils/searchLink';
 import RecentViews from '../components/RecentViews';
@@ -376,6 +377,7 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
         )}
 
         <ShareSearch key={JSON.stringify([type,location,selectedState,minPrice,maxPrice,minArea,maxArea,bhk,sortBy,direction])} disabled={!!validateFilters({minPrice,maxPrice,minArea,maxArea,location})} filters={{type:defaultType||type,location,state:selectedState,minPrice,maxPrice,minArea,maxArea,bhk:(defaultType||type)==='LAND'?'':bhk,sortBy,direction}} />
+        <SavedSearches disabled={!!validateFilters({minPrice,maxPrice,minArea,maxArea,location})} filters={{type:defaultType||type,location,state:selectedState,minPrice,maxPrice,minArea,maxArea,bhk:(defaultType||type)==='LAND'?'':bhk,sortBy,direction}} />
         <RecentViews />
         {/* Property Grid Results */}
         {searchError ? (
