@@ -226,11 +226,15 @@ export const AddEditProperty = () => {
               <input
                 type="text"
                 required
+                maxLength={100}
                 className="form-control"
                 placeholder={propertyType === 'LAND' ? 'e.g. Green Valley Premium Residential Plots' : 'e.g. Emerald Heights 3 BHK Luxury Apartment'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
+              <span style={{ display: 'block', textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-light)', marginTop: '4px' }}>
+                {title.length}/100 characters
+              </span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px' }}>
