@@ -114,5 +114,47 @@ class PropertyControllerTest {
         mockMvc.perform(post("/api/properties/1/favourite"))
                 .andExpect(status().isForbidden());
     }
+    @Test
+    void searchPropertiesRejectsInvalidAreaRange() throws Exception {
+        mockMvc.perform(get("/api/properties")
+                        .param("minArea", "2000")
+                        .param("maxArea", "500"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchPropertiesRejectsInvalidBedroomCount() throws Exception {
+        mockMvc.perform(get("/api/properties")
+                        .param("bhk", "0"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchPropertiesRejectsOversizedLocation() throws Exception {
+        mockMvc.perform(get("/api/properties")
+                        .param("location", "A".repeat(151)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void searchPropertiesAppliesAscendingPriceSort() throws Exception {
+        when(propertyService.searchProperties(
+                any(), any(), any(), any(), any(), any(),
+                any(), any(), any(), any(), anyInt(), any(), any()
+        )).thenReturn(new PageImpl<>(Collections.emptyList()));
+
+        mockMvc.perform(get("/api/properties")
+                        .param("sortBy", "price_asc"))
+                .andExpect(status().isOk());
+
+        verify(propertyService).searchProperties(
+                isNull(), isNull(), isNull(), isNull(), isNull(), isNull(),
+                isNull(), isNull(), isNull(), isNull(), isNull(),
+                argThat(pageable ->
+                        pageable.getSort().getOrderFor("price") != null
+                                && pageable.getSort().getOrderFor("price").isAscending()),
+                isNull()
+        );
+    }
 }
 
