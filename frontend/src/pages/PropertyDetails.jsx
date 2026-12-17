@@ -21,6 +21,7 @@ import ConstructionBudget from '../components/ConstructionBudget';
 import SavingsTimeline from '../components/SavingsTimeline';
 import ResaleProceeds from '../components/ResaleProceeds';
 import RenovationAllowance from '../components/RenovationAllowance';
+import LoanStress from '../components/LoanStress';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -600,6 +601,7 @@ export const PropertyDetails = () => {
               <AreaConverter property={property} />
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
+              <LoanStress key={`loanStress-${property.id}`} price={property.price} />
               <Appreciation key={`appreciation-${property.id}`} price={property.price} />
               <RenovationAllowance key={`renovationAllowance-${property.id}`} price={property.price} />
               <ResaleProceeds key={`resaleProceeds-${property.id}`} price={property.price} />
