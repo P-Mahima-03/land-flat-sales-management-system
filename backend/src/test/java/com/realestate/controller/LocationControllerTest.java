@@ -73,4 +73,43 @@ class LocationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
     }
+    @Test
+    void getCitiesReturnsEmptyListForUnknownState() throws Exception {
+        mockMvc.perform(get("/api/public/locations/cities").param("state", "Unknown State"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    void getCitiesAcceptsStateNameWithSurroundingWhitespace() throws Exception {
+        mockMvc.perform(get("/api/public/locations/cities").param("state", "  Andhra Pradesh  "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data").isNotEmpty());
+    }
+
+    @Test
+    void getCitiesAcceptsCaseInsensitiveStateName() throws Exception {
+        mockMvc.perform(get("/api/public/locations/cities").param("state", "andhra pradesh"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray())
+                .andExpect(jsonPath("$.data").isNotEmpty());
+    }
+
+    @Test
+    void getCitiesReturnsEmptyListForBlankState() throws Exception {
+        mockMvc.perform(get("/api/public/locations/cities").param("state", "   "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    void healthCheckReturnsSuccessMessageAndStatus() throws Exception {
+        mockMvc.perform(get("/api/public/locations/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Application is healthy"))
+                .andExpect(jsonPath("$.data.status").value("UP"));
+    }
 }
