@@ -9,6 +9,7 @@ import {recordView} from '../utils/recentViews';
 import ViewingChecklist from '../components/ViewingChecklist';
 import AreaConverter from '../components/AreaConverter';
 import BuyerBudget from '../components/BuyerBudget';
+import ViewingNotes from '../components/ViewingNotes';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -590,6 +591,7 @@ export const PropertyDetails = () => {
               <LoanPlanner key={property.id} price={property.price} />
               <BuyerBudget key={`budget-${property.id}`} price={property.price} />
               <ViewingChecklist key={`check-${property.id}`} id={property.id} />
+              <ViewingNotes key={`notes-${property.id}`} id={property.id} />
             </div>
             {/* Booking & Visit Card */}
             <div className="card property-details-print-hidden" style={{ padding: '24px', marginBottom: '24px' }}>
