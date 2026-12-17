@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { validateFilters } from '../utils/searchFilters';
 import { propertyApi, locationApi } from '../api/endpoints';
+import ShareSearch from '../components/ShareSearch';
+import {readSort} from '../utils/searchLink';
 import RecentViews from '../components/RecentViews';
 import PropertyCard from '../components/PropertyCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -30,8 +32,8 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
   const [minArea, setMinArea] = useState(searchParams.get('minArea') || '');
   const [maxArea, setMaxArea] = useState(searchParams.get('maxArea') || '');
   const [bhk, setBhk] = useState(searchParams.get('bhk') || '');
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [direction, setDirection] = useState('desc');
+  const [sortBy, setSortBy] = useState(()=>readSort(searchParams.get('sortBy'),searchParams.get('direction')).sortBy);
+  const [direction, setDirection] = useState(()=>readSort(searchParams.get('sortBy'),searchParams.get('direction')).direction);
   const [page, setPage] = useState(0);
 
   const firstResult = totalElements === 0 ? 0 : page * 9 + 1;
@@ -373,6 +375,7 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
           </div>
         )}
 
+        <ShareSearch key={JSON.stringify([type,location,selectedState,minPrice,maxPrice,minArea,maxArea,bhk,sortBy,direction])} disabled={!!validateFilters({minPrice,maxPrice,minArea,maxArea,location})} filters={{type:defaultType||type,location,state:selectedState,minPrice,maxPrice,minArea,maxArea,bhk:(defaultType||type)==='LAND'?'':bhk,sortBy,direction}} />
         <RecentViews />
         {/* Property Grid Results */}
         {searchError ? (
