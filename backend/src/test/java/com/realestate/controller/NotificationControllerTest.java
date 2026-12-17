@@ -132,5 +132,41 @@ class NotificationControllerTest {
         mockMvc.perform(put("/api/notifications/read-all"))
                 .andExpect(status().isForbidden());
     }
+    @Test
+    void getNotificationsUsesDefaultPaginationWhenParametersAreMissing() throws Exception {
+        User user = new User();
+        when(authService.getCurrentAuthenticatedUser()).thenReturn(user);
+        when(notificationService.getUserNotifications(eq(user), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 15), 0));
+
+        mockMvc.perform(get("/api/notifications"))
+                .andExpect(status().isOk());
+
+        verify(notificationService).getUserNotifications(eq(user), eq(PageRequest.of(0, 15)));
+    }
+
+    @Test
+    void getUnreadCountReturnsZeroWhenThereAreNoUnreadNotifications() throws Exception {
+        User user = new User();
+        when(authService.getCurrentAuthenticatedUser()).thenReturn(user);
+        when(notificationService.getUnreadCount(user)).thenReturn(0L);
+
+        mockMvc.perform(get("/api/notifications/unread-count"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data").value(0));
+    }
+
+    @Test
+    void markAsReadPassesRequestedNotificationIdAndAuthenticatedUser() throws Exception {
+        User user = new User();
+        when(authService.getCurrentAuthenticatedUser()).thenReturn(user);
+
+        mockMvc.perform(put("/api/notifications/42/read"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Notification marked as read"));
+
+        verify(notificationService).markAsRead(42L, user);
+    }
 }
 
