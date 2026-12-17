@@ -12,6 +12,7 @@ import BuyerBudget from '../components/BuyerBudget';
 import ViewingNotes from '../components/ViewingNotes';
 import {displayFact,roadDescription,communityDescription} from '../utils/listingFacts';
 import RentalYield from '../components/RentalYield';
+import OfferPlanner from '../components/OfferPlanner';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -591,6 +592,7 @@ export const PropertyDetails = () => {
               <AreaConverter property={property} />
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
+              <OfferPlanner key={`offerPlanner-${property.id}`} price={property.price} />
               <RentalYield key={`rentalYield-${property.id}`} price={property.price} />
               <BuyerBudget key={`budget-${property.id}`} price={property.price} />
               <ViewingChecklist key={`check-${property.id}`} id={property.id} />
