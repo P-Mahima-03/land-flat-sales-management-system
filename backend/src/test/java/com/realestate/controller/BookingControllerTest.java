@@ -114,4 +114,70 @@ class BookingControllerTest {
                         .content("{\"status\":\"CONFIRMED\"}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void createBookingRejectsZeroOfferPrice() throws Exception {
+        mockMvc.perform(post("/api/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "propertyId": 1,
+                          "offerPrice": 0
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createBookingRejectsNegativeTokenAmount() throws Exception {
+        mockMvc.perform(post("/api/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "propertyId": 1,
+                          "tokenAmount": -100
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createBookingRejectsCustomerNoteExceedingLimit() throws Exception {
+        String longNote = "a".repeat(501);
+        String request = "{\"propertyId\":1,\"customerNote\":\""
+                + longNote + "\"}";
+
+        mockMvc.perform(post("/api/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(request))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateBookingStatusRejectsUnknownStatus() throws Exception {
+        mockMvc.perform(put("/api/bookings/1/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "status": "NOT_A_STATUS"
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void getBookingByIdRejectsUnauthenticatedUser() throws Exception {
+        when(authService.getCurrentAuthenticatedUser()).thenReturn(null);
+
+        mockMvc.perform(get("/api/bookings/1"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getOwnerBookingsRejectsUnauthenticatedUser() throws Exception {
+        when(authService.getCurrentAuthenticatedUser()).thenReturn(null);
+
+        mockMvc.perform(get("/api/bookings/owner-bookings"))
+                .andExpect(status().isForbidden());
+    }
 }
