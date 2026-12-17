@@ -17,6 +17,7 @@ import RunningCosts from '../components/RunningCosts';
 import PaymentSchedule from '../components/PaymentSchedule';
 import Appreciation from '../components/Appreciation';
 import PurchaseBreakdown from '../components/PurchaseBreakdown';
+import ConstructionBudget from '../components/ConstructionBudget';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -597,6 +598,7 @@ export const PropertyDetails = () => {
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
               <Appreciation key={`appreciation-${property.id}`} price={property.price} />
+              <ConstructionBudget key={`constructionBudget-${property.id}`} price={property.price} />
               <PurchaseBreakdown key={`purchaseBreakdown-${property.id}`} price={property.price} />
               <PaymentSchedule key={`paymentSchedule-${property.id}`} price={property.price} />
               <RunningCosts key={`runningCosts-${property.id}`} price={property.price} />
