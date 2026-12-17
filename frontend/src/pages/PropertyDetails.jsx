@@ -10,6 +10,7 @@ import ViewingChecklist from '../components/ViewingChecklist';
 import AreaConverter from '../components/AreaConverter';
 import BuyerBudget from '../components/BuyerBudget';
 import ViewingNotes from '../components/ViewingNotes';
+import {displayFact,roadDescription,communityDescription} from '../utils/listingFacts';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -444,19 +445,19 @@ export const PropertyDetails = () => {
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Road Access</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.roadAccessWidth || '30 ft'} ({property.landDetails.roadAccessType || 'Tar'})</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{roadDescription(property.landDetails.roadAccessWidth,property.landDetails.roadAccessType)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Facing Direction</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.facingDirection || 'East'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{displayFact(property.landDetails.facingDirection)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Survey Number</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.surveyNumber || '142/A'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{displayFact(property.landDetails.surveyNumber)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Gated Community</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.gatedCommunity ? 'Yes, Gated' : 'Standalone Plot'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{communityDescription(property.landDetails.gatedCommunity)}</p>
                   </div>
                 </div>
 
