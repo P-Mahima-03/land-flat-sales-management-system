@@ -1,0 +1,3 @@
+const keys=['type','location','state','minPrice','maxPrice','minArea','maxArea','bhk'];
+export function searchLink(path,filters){const params=new URLSearchParams();for(const key of keys){const value=String(filters[key]??'').trim();if(value)params.set(key,value);}const sort=readSort(filters.sortBy,filters.direction);if(sort.sortBy!=='createdAt'){params.set('sortBy',sort.sortBy);params.set('direction',sort.direction);}return `${path}${params.size?'?'+params.toString():''}`;}
+export function readSort(sortBy,direction){if(sortBy==='price'&&['asc','desc'].includes(direction))return {sortBy,direction};if(sortBy==='area'&&direction==='asc')return {sortBy,direction};return {sortBy:'createdAt',direction:'desc'};}
