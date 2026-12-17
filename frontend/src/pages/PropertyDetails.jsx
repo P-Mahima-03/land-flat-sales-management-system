@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
+import {recordView} from '../utils/recentViews';
 import ViewingChecklist from '../components/ViewingChecklist';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
@@ -62,6 +63,7 @@ export const PropertyDetails = () => {
         const res = await propertyApi.getById(id);
         if (res.success && res.data) {
           setProperty(res.data);
+          try { recordView(res.data); } catch { /* Local storage may be disabled. */ }
           setBookingOfferPrice(res.data.price);
         }
       } catch (err) {

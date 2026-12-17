@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { validateFilters } from '../utils/searchFilters';
 import { propertyApi, locationApi } from '../api/endpoints';
+import RecentViews from '../components/RecentViews';
 import PropertyCard from '../components/PropertyCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
@@ -372,6 +373,7 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
           </div>
         )}
 
+        <RecentViews />
         {/* Property Grid Results */}
         {searchError ? (
           <EmptyState title="Unable to search" description={searchError} actionText="Retry" onAction={fetchProperties} />
