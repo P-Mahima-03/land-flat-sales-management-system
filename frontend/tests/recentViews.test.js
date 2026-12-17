@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {normalizeViews,recordView,readViews,clearViews} from '../src/utils/recentViews.js';
+test('history is bounded and deduplicated',()=>{assert.equal(normalizeViews(Array.from({length:12},(_,i)=>({id:i+1,title:'House'}))).length,8);assert.deepEqual(normalizeViews([{id:'../1',title:'Bad'}]),[]);});
+test('revisiting moves a listing to the front',()=>{const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};recordView({id:1,title:'A'},s);recordView({id:2,title:'B'},s);recordView({id:1,title:'New A'},s);assert.deepEqual(readViews(s).map(x=>x.title),['New A','B']);clearViews(s);assert.deepEqual(readViews(s),[]);});
