@@ -130,6 +130,7 @@ export const ContactUs = () => {
                 <div className="form-group">
                   <label className="form-label">Your Message</label>
                   <textarea
+                    maxLength={1000}
                     rows="4"
                     required
                     className="form-control"
@@ -137,6 +138,9 @@ export const ContactUs = () => {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                   />
+                  <span style={{ display: 'block', textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-light)', marginTop: '4px' }}>
+                    {message.length}/1000 characters
+                  </span>
                 </div>
 
                 <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '12px' }}>
