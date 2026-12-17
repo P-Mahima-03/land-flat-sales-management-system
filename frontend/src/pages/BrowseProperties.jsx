@@ -47,6 +47,17 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
     (defaultType || type) !== 'LAND' && bhk
   ].filter(Boolean).length;
 
+  const activeFilters = [
+    !defaultType && type ? { key: 'type', label: `Type: ${type === 'LAND' ? 'Land / Plots' : 'Flats / Apartments'}` } : null,
+    location.trim() ? { key: 'location', label: `Location: ${location.trim()}` } : null,
+    selectedState ? { key: 'state', label: `State: ${selectedState}` } : null,
+    minPrice ? { key: 'minPrice', label: `Min Price: ${minPrice}` } : null,
+    maxPrice ? { key: 'maxPrice', label: `Max Price: ${maxPrice}` } : null,
+    minArea ? { key: 'minArea', label: `Min Area: ${minArea}` } : null,
+    maxArea ? { key: 'maxArea', label: `Max Area: ${maxArea}` } : null,
+    (defaultType || type) !== 'LAND' && bhk ? { key: 'bhk', label: `${bhk}${bhk === '4' ? '+' : ''} BHK` } : null,
+  ].filter(Boolean);
+
   // Load Indian States on mount
   useEffect(() => {
     const fetchStates = async () => {
@@ -120,6 +131,24 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
     setDirection('desc');
     setPage(0);
     setSearchParams({});
+  };
+
+  const removeFilter = (filterKey) => {
+    const setters = {
+      type: () => setType(''),
+      location: () => setLocation(''),
+      state: () => setSelectedState(''),
+      minPrice: () => setMinPrice(''),
+      maxPrice: () => setMaxPrice(''),
+      minArea: () => setMinArea(''),
+      maxArea: () => setMaxArea(''),
+      bhk: () => setBhk(''),
+    };
+
+    if (setters[filterKey]) {
+      setters[filterKey]();
+      setPage(0);
+    }
   };
 
   const handleSortChange = (e) => {
@@ -311,6 +340,37 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
             </div>
           </div>
         </div>
+
+        {activeFilters.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+              Active filters:
+            </span>
+            {activeFilters.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                onClick={() => removeFilter(filter.key)}
+                aria-label={`Remove ${filter.label} filter`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  border: '1px solid var(--border)',
+                  borderRadius: '999px',
+                  background: 'var(--surface)',
+                  color: 'var(--text)',
+                  padding: '6px 10px',
+                  fontSize: '0.82rem',
+                  cursor: 'pointer'
+                }}
+              >
+                {filter.label}
+                <X size={14} />
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Property Grid Results */}
         {searchError ? (
