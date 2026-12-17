@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {searchLink,readSort} from '../src/utils/searchLink.js';
+test('encodes filters and excludes unrelated data',()=>{const link=searchLink('/properties',{location:'A & B',minPrice:0,secret:'x',sortBy:'price',direction:'asc'});const p=new URL(link,'https://example.test').searchParams;assert.equal(p.get('location'),'A & B');assert.equal(p.get('minPrice'),'0');assert.equal(p.has('secret'),false);assert.equal(p.get('direction'),'asc');});
+test('unknown sorting falls back safely',()=>{assert.deepEqual(readSort('unknown','asc'),{sortBy:'createdAt',direction:'desc'});assert.equal(searchLink('/lands',{}),'/lands');});
