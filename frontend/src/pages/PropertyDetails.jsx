@@ -7,6 +7,7 @@ import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
 import {recordView} from '../utils/recentViews';
 import ViewingChecklist from '../components/ViewingChecklist';
+import AreaConverter from '../components/AreaConverter';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -583,6 +584,7 @@ export const PropertyDetails = () => {
           {/* Action Sidebar */}
           <div className="property-details-sidebar" style={{ position: 'sticky', top: '90px' }}>
             <div className="property-details-print-hidden">
+              <AreaConverter property={property} />
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
               <ViewingChecklist key={`check-${property.id}`} id={property.id} />
