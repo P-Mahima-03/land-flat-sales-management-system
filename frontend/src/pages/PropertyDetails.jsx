@@ -23,6 +23,7 @@ import ResaleProceeds from '../components/ResaleProceeds';
 import RenovationAllowance from '../components/RenovationAllowance';
 import LoanStress from '../components/LoanStress';
 import CashReserve from '../components/CashReserve';
+import JointPurchase from '../components/JointPurchase';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -602,6 +603,7 @@ export const PropertyDetails = () => {
               <AreaConverter property={property} />
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
+              <JointPurchase key={`jointPurchase-${property.id}`} price={property.price} />
               <CashReserve key={`cashReserve-${property.id}`} price={property.price} />
               <LoanStress key={`loanStress-${property.id}`} price={property.price} />
               <Appreciation key={`appreciation-${property.id}`} price={property.price} />
