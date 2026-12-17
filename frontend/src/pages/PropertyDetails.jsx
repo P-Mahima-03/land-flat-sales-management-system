@@ -8,6 +8,7 @@ import { formatPrice } from '../components/PropertyCard';
 import {recordView} from '../utils/recentViews';
 import ViewingChecklist from '../components/ViewingChecklist';
 import AreaConverter from '../components/AreaConverter';
+import BuyerBudget from '../components/BuyerBudget';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -587,6 +588,7 @@ export const PropertyDetails = () => {
               <AreaConverter property={property} />
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
+              <BuyerBudget key={`budget-${property.id}`} price={property.price} />
               <ViewingChecklist key={`check-${property.id}`} id={property.id} />
             </div>
             {/* Booking & Visit Card */}
