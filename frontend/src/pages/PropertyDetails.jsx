@@ -342,6 +342,27 @@ export const PropertyDetails = () => {
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
 
+            {imagesList.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={() => setActiveImageIdx((activeImageIdx - 1 + imagesList.length) % imagesList.length)}
+                  style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)', backgroundColor: 'rgba(15, 23, 42, 0.75)', color: '#fff', border: 'none', borderRadius: '50%', width: '42px', height: '42px', fontSize: '28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={() => setActiveImageIdx((activeImageIdx + 1) % imagesList.length)}
+                  style={{ position: 'absolute', top: '50%', right: '16px', transform: 'translateY(-50%)', backgroundColor: 'rgba(15, 23, 42, 0.75)', color: '#fff', border: 'none', borderRadius: '50%', width: '42px', height: '42px', fontSize: '28px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  ›
+                </button>
+              </>
+            )}
+
             <span
               style={{
                 position: 'absolute',
