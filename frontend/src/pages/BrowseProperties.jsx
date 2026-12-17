@@ -33,6 +33,9 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
   const [direction, setDirection] = useState('desc');
   const [page, setPage] = useState(0);
 
+  const firstResult = totalElements === 0 ? 0 : page * 9 + 1;
+  const lastResult = Math.min((page * 9) + properties.length, totalElements);
+
   const activeFilterCount = [
     !defaultType && type,
     location.trim(),
@@ -335,6 +338,9 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
           />
         ) : (
           <>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '16px' }}>
+              Showing {firstResult}-{lastResult} of {totalElements} properties
+            </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '28px', marginBottom: '40px' }}>
               {properties.map((property) => (
                 <PropertyCard key={property.id} property={property} />
