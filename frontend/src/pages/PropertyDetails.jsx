@@ -10,6 +10,7 @@ import ViewingChecklist from '../components/ViewingChecklist';
 import AreaConverter from '../components/AreaConverter';
 import BuyerBudget from '../components/BuyerBudget';
 import ViewingNotes from '../components/ViewingNotes';
+import {displayFact,roadDescription,communityDescription} from '../utils/listingFacts';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -444,19 +445,19 @@ export const PropertyDetails = () => {
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Road Access</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.roadAccessWidth || '30 ft'} ({property.landDetails.roadAccessType || 'Tar'})</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{roadDescription(property.landDetails.roadAccessWidth,property.landDetails.roadAccessType)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Facing Direction</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.facingDirection || 'East'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{displayFact(property.landDetails.facingDirection)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Survey Number</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.surveyNumber || '142/A'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{displayFact(property.landDetails.surveyNumber)}</p>
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Gated Community</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{property.landDetails.gatedCommunity ? 'Yes, Gated' : 'Standalone Plot'}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{communityDescription(property.landDetails.gatedCommunity)}</p>
                   </div>
                 </div>
 
@@ -507,7 +508,7 @@ export const PropertyDetails = () => {
                   </div>
                   <div style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase' }}>Monthly Maintenance</span>
-                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>₹ {property.flatDetails.maintenanceChargesMonthly || 0}</p>
+                    <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>₹ {displayFact(property.flatDetails.maintenanceChargesMonthly)}</p>
                   </div>
                 </div>
 
@@ -657,17 +658,17 @@ export const PropertyDetails = () => {
                   {property.owner?.fullName?.charAt(0) || 'O'}
                 </div>
                 <div>
-                  <h5 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>{property.owner?.fullName || 'Verified Owner'}</h5>
+                  <h5 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)' }}>{property.owner?.fullName || 'Owner name not provided'}</h5>
                   <span style={{ fontSize: '0.8rem', color: 'var(--success)', fontWeight: 600 }}>✓ Verified Property Seller</span>
                 </div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.88rem', color: 'var(--text-muted)', borderTop: '1px solid var(--border)', paddingTop: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Phone size={15} style={{ color: 'var(--accent)' }} /> {property.owner?.phone || '+91 98*** *****'}
+                  <Phone size={15} style={{ color: 'var(--accent)' }} /> {displayFact(property.owner?.phone)}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Mail size={15} style={{ color: 'var(--accent)' }} /> {property.owner?.email || 'owner@landflat.com'}
+                  <Mail size={15} style={{ color: 'var(--accent)' }} /> {displayFact(property.owner?.email)}
                 </div>
               </div>
             </div>
