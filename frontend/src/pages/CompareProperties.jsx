@@ -5,6 +5,8 @@ import { useShortlist } from '../hooks/useShortlist';
 import { areaInSquareFeet, unitPrice, displayNumber } from '../utils/comparison';
 import { formatPrice } from '../components/PropertyCard';
 import './CompareProperties.css';
+import ComparisonHighlights from '../components/ComparisonHighlights';
+import {differs} from '../utils/comparisonHighlights';
 
 const rows = [
   ['Type', p => p.propertyType],
@@ -23,6 +25,7 @@ export default function CompareProperties() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [differencesOnly, setDifferencesOnly] = useState(false);
   const signature = ids.join(',');
   useEffect(() => {
     let active = true;
@@ -47,6 +50,7 @@ export default function CompareProperties() {
       <Link to="/properties" className="btn btn-primary">Browse properties</Link>
       {ids.length > 0 && <button type="button" className="btn btn-outline" onClick={clear}>Clear comparison</button>}
     </div>
+    {!loading && results.length > 1 && <><ComparisonHighlights results={results}/><label><input type="checkbox" checked={differencesOnly} onChange={e=>setDifferencesOnly(e.target.checked)}/> Show differing specifications only</label></>}
     {error && <p role="alert">{error}</p>}
     {ids.length === 0 ? <p>Your comparison list is empty.</p> : loading ? <p role="status">Loading listings…</p> :
       <div className="compare-scroll"><table className="compare-table">
@@ -55,7 +59,7 @@ export default function CompareProperties() {
           {property ? <Link to={`/properties/${id}`}>{property.title}</Link> : `Listing ${id} unavailable`}
           <button className="btn btn-outline btn-sm" type="button" onClick={() => toggle(id)}>Remove</button>
         </th>)}</tr></thead>
-        <tbody>{rows.map(([label, value]) => <tr key={label}><th scope="row">{label}</th>{results.map(({ id, property }) =>
+        <tbody>{rows.filter(([,value])=>!differencesOnly || differs(results,value)).map(([label, value]) => <tr key={label}><th scope="row">{label}</th>{results.map(({ id, property }) =>
           <td key={id}>{property ? value(property) ?? 'Not applicable' : 'Unavailable'}</td>)}</tr>)}</tbody>
       </table></div>}
     {!loading && results.some(item => !item.property) && <button type="button" className="btn btn-outline" onClick={() => setRetry(n => n + 1)}>Retry unavailable listings</button>}
