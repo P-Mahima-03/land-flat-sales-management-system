@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {normalizeSearches,readSearches,saveSearches} from '../src/utils/savedSearches.js';
+test('rejects external links and duplicate searches',()=>assert.deepEqual(normalizeSearches([{url:'//bad.example'},{url:'/lands?location=A',label:'A'},{url:'/lands?location=A',label:'B'}]),[{url:'/lands?location=A',label:'A'}]));
+test('limits records and supports removal',()=>{let value;const s={getItem:()=>value,setItem:(k,v)=>value=v};saveSearches(Array.from({length:12},(_,i)=>({url:`/properties?location=${i}`})),s);assert.equal(readSearches(s).length,10);saveSearches([],s);assert.deepEqual(readSearches(s),[]);});
