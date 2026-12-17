@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {displayFact,roadDescription,communityDescription} from '../src/utils/listingFacts.js';
+test('missing values never become invented facts',()=>{assert.equal(displayFact(null),'Not provided');assert.equal(displayFact(0),'0');assert.equal(roadDescription(null,'Tar'),'Tar');assert.equal(roadDescription(null,null),'Not provided');});
+test('distinguishes unknown community status',()=>{assert.equal(communityDescription(null),'Not provided');assert.equal(communityDescription(false),'Standalone plot');assert.equal(communityDescription(true),'Gated community');});
