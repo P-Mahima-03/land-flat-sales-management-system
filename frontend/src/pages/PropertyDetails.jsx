@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
+import ViewingChecklist from '../components/ViewingChecklist';
 import LoanPlanner from '../components/LoanPlanner';
 import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
@@ -582,6 +583,7 @@ export const PropertyDetails = () => {
             <div className="property-details-print-hidden">
               <PurchaseEstimate price={property.price} />
               <LoanPlanner key={property.id} price={property.price} />
+              <ViewingChecklist key={`check-${property.id}`} id={property.id} />
             </div>
             {/* Booking & Visit Card */}
             <div className="card property-details-print-hidden" style={{ padding: '24px', marginBottom: '24px' }}>
