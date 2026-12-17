@@ -21,6 +21,19 @@ export const Register = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
+  const passwordStrengthScore = [
+    password.length >= 6,
+    password.length >= 8,
+    /[A-Z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ].filter(Boolean).length;
+
+  const passwordStrength = passwordStrengthScore <= 2
+    ? 'Weak'
+    : passwordStrengthScore <= 4
+      ? 'Moderate'
+      : 'Strong';
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -159,6 +172,26 @@ export const Register = () => {
               </button>
             </div>
           </div>
+
+          {password.length > 0 && (
+            <p
+              style={{
+                marginTop: '-12px',
+                marginBottom: '18px',
+                fontSize: '0.82rem',
+                color: passwordStrength === 'Strong'
+                  ? 'var(--success)'
+                  : passwordStrength === 'Moderate'
+                    ? 'var(--warning)'
+                    : 'var(--danger)',
+              }}
+              aria-live="polite"
+            >
+              Password strength: <strong>{passwordStrength}</strong>
+              <br />
+              Use 8+ characters with uppercase letters, numbers, and symbols for a stronger password.
+            </p>
+          )}
 
           <div className="form-group">
             <label className="form-label">Phone Number</label>
