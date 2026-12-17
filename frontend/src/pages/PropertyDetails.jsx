@@ -6,27 +6,11 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 import { formatPrice } from '../components/PropertyCard';
 import {recordView} from '../utils/recentViews';
+import BuyerTools from '../components/BuyerTools';
 import ViewingChecklist from '../components/ViewingChecklist';
 import AreaConverter from '../components/AreaConverter';
-import BuyerBudget from '../components/BuyerBudget';
 import ViewingNotes from '../components/ViewingNotes';
 import {displayFact,roadDescription,communityDescription} from '../utils/listingFacts';
-import RentalYield from '../components/RentalYield';
-import OfferPlanner from '../components/OfferPlanner';
-import RunningCosts from '../components/RunningCosts';
-import PaymentSchedule from '../components/PaymentSchedule';
-import Appreciation from '../components/Appreciation';
-import PurchaseBreakdown from '../components/PurchaseBreakdown';
-import ConstructionBudget from '../components/ConstructionBudget';
-import SavingsTimeline from '../components/SavingsTimeline';
-import ResaleProceeds from '../components/ResaleProceeds';
-import RenovationAllowance from '../components/RenovationAllowance';
-import LoanStress from '../components/LoanStress';
-import CashReserve from '../components/CashReserve';
-import JointPurchase from '../components/JointPurchase';
-import BreakEvenRent from '../components/BreakEvenRent';
-import LoanPlanner from '../components/LoanPlanner';
-import PurchaseEstimate from '../components/PurchaseEstimate';
 import './PropertyDetails.css';
 import { printPropertyDetails } from '../utils/propertyPrint';
 import {
@@ -602,23 +586,11 @@ export const PropertyDetails = () => {
           <div className="property-details-sidebar" style={{ position: 'sticky', top: '90px' }}>
             <div className="property-details-print-hidden">
               <AreaConverter property={property} />
-              <PurchaseEstimate price={property.price} />
-              <LoanPlanner key={property.id} price={property.price} />
-              <BreakEvenRent key={`breakEvenRent-${property.id}`} price={property.price} />
-              <JointPurchase key={`jointPurchase-${property.id}`} price={property.price} />
-              <CashReserve key={`cashReserve-${property.id}`} price={property.price} />
-              <LoanStress key={`loanStress-${property.id}`} price={property.price} />
-              <Appreciation key={`appreciation-${property.id}`} price={property.price} />
-              <RenovationAllowance key={`renovationAllowance-${property.id}`} price={property.price} />
-              <ResaleProceeds key={`resaleProceeds-${property.id}`} price={property.price} />
-              <SavingsTimeline key={`savingsTimeline-${property.id}`} price={property.price} />
-              <ConstructionBudget key={`constructionBudget-${property.id}`} price={property.price} />
-              <PurchaseBreakdown key={`purchaseBreakdown-${property.id}`} price={property.price} />
-              <PaymentSchedule key={`paymentSchedule-${property.id}`} price={property.price} />
-              <RunningCosts key={`runningCosts-${property.id}`} price={property.price} />
-              <OfferPlanner key={`offerPlanner-${property.id}`} price={property.price} />
-              <RentalYield key={`rentalYield-${property.id}`} price={property.price} />
-              <BuyerBudget key={`budget-${property.id}`} price={property.price} />
+              <BuyerTools key={property.id} price={property.price} />
+
+
+
+
               <ViewingChecklist key={`check-${property.id}`} id={property.id} />
               <ViewingNotes key={`notes-${property.id}`} id={property.id} />
             </div>
