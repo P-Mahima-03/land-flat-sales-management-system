@@ -341,12 +341,16 @@ export const AddEditProperty = () => {
             <div className="form-group">
               <label className="form-label">Detailed Description</label>
               <textarea
+                maxLength={500}
                 className="form-control"
                 rows="4"
                 placeholder="Highlight property advantages, connectivity, Vaastu orientation, immediate registration status..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
+              <span style={{ display: 'block', textAlign: 'right', fontSize: '0.78rem', color: 'var(--text-light)', marginTop: '4px' }}>
+                {description.length}/500 characters
+              </span>
             </div>
 
             {/* 2. Type-Specific Details */}
