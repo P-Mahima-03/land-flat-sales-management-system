@@ -33,6 +33,17 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
   const [direction, setDirection] = useState('desc');
   const [page, setPage] = useState(0);
 
+  const activeFilterCount = [
+    !defaultType && type,
+    location.trim(),
+    selectedState,
+    minPrice,
+    maxPrice,
+    minArea,
+    maxArea,
+    (defaultType || type) !== 'LAND' && bhk
+  ].filter(Boolean).length;
+
   // Load Indian States on mount
   useEffect(() => {
     const fetchStates = async () => {
@@ -286,6 +297,11 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
 
             {/* Reset Button */}
             <div>
+              {activeFilterCount > 0 && (
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '8px', textAlign: 'center' }}>
+                  {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
+                </p>
+              )}
               <button onClick={handleResetFilters} className="btn btn-outline btn-sm" style={{ height: '42px', width: '100%' }}>
                 <RotateCcw size={15} /> Clear Filters
               </button>
