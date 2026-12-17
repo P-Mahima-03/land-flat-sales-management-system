@@ -5,7 +5,7 @@ import { propertyApi, locationApi } from '../api/endpoints';
 import PropertyCard from '../components/PropertyCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
-import { Search, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, RotateCcw, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Available Properties' }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -152,10 +152,20 @@ export const BrowseProperties = ({ defaultType = null, pageTitle = 'All Availabl
                   type="text"
                   placeholder="e.g. Bangalore, 560067, Shamshabad..."
                   className="form-control"
-                  style={{ paddingLeft: '36px' }}
+                  style={{ paddingLeft: '36px', paddingRight: '36px' }}
                   value={location}
                   onChange={(e) => { setLocation(e.target.value); setPage(0); }}
                 />
+                {location && (
+                  <button
+                    type="button"
+                    aria-label="Clear location search"
+                    onClick={() => { setLocation(''); setPage(0); }}
+                    style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'transparent', color: 'var(--text-light)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center' }}
+                  >
+                    <X size={16} />
+                  </button>
+                )}
               </div>
             </div>
 
