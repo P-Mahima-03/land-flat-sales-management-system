@@ -335,12 +335,28 @@ export const PropertyDetails = () => {
 
         {/* Image Gallery */}
         <div className="property-details-gallery" style={{ marginBottom: '40px' }}>
-          <div style={{ height: '480px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', backgroundColor: '#0F172A', marginBottom: '12px' }}>
+          <div style={{ height: '480px', borderRadius: 'var(--radius-lg)', overflow: 'hidden', position: 'relative', backgroundColor: '#0F172A', marginBottom: '12px' }}>
             <img
               src={getImageUrl(imagesList[activeImageIdx]?.imageUrl)}
               alt="Property"
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
+
+            <span
+              style={{
+                position: 'absolute',
+                top: '16px',
+                right: '16px',
+                backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                color: '#fff',
+                padding: '6px 12px',
+                borderRadius: '20px',
+                fontSize: '0.85rem',
+                fontWeight: 600
+              }}
+            >
+              {activeImageIdx + 1} / {imagesList.length}
+            </span>
           </div>
 
           {imagesList.length > 1 && (
